@@ -1,0 +1,26 @@
+{
+  "tiles": [
+    {
+      "key": "motors_oval",
+      "file": "motors_oval.da0ab044135c.glb",
+      "bounds": [
+        -6820,
+        -2855,
+        -6810,
+        -2843
+      ],
+      "bytes": 331960
+    },
+    {
+      "key": "motors_kit",
+      "file": "motors_kit.1328905a81fc.glb",
+      "bounds": [
+        1336,
+        1579,
+        1344,
+        1588
+      ],
+      "bytes": 167752
+    }
+  ]
+}
