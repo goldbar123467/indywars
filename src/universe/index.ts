@@ -3,6 +3,7 @@ import { Calendar } from './calendar'
 import { Encounters } from './encounters'
 import { News } from './news'
 import { Radio } from './radio'
+import { stations } from './stations'
 
 /** Free-roam simulation. The host supplies the world clock and owns HUD, input and audio. */
 export class Universe {
@@ -21,6 +22,10 @@ export class Universe {
     game.events.on('dialogue', () => {
       this.dialogueTime = 4
     })
+  }
+
+  get nextStation(): number {
+    return (this.game.progress.radio + 1) % (stations.length + 1)
   }
 
   get line(): { id: string; text: string; speaker: string } | null {

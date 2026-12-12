@@ -2,59 +2,9 @@ import { AudioListener, PositionalAudio, type Camera } from 'three/webgpu'
 import type { Settings } from '../core/save'
 import type { Sound, EventsBus } from '../core/events'
 import type { Car } from '../physics/car'
+import { stations } from '../universe/stations'
+export { stations }
 
-export const stations = [
-  {
-    id: 'WRPL',
-    name: 'WRPL 88.3',
-    host: 'Bea',
-    style: 'Broad Ripple indie',
-    bpm: 108,
-    key: 50,
-    changes: [0, 7, 9, 5],
-    line: 'Missed connection on the Monon. You had the blue bike. I still have your front wheel.',
-  },
-  {
-    id: 'WREV',
-    name: 'WREV 101.7',
-    host: 'Mags',
-    style: 'Garage rock',
-    bpm: 146,
-    key: 40,
-    changes: [0, 3, 5, 10],
-    line: 'Northbound Meridian takes the lead. The left lane has officially retired.',
-  },
-  {
-    id: 'WFLD',
-    name: 'WFLD 96.9',
-    host: 'Sonny',
-    style: 'Country soul',
-    bpm: 92,
-    key: 43,
-    changes: [0, 5, 0, 7],
-    line: 'We counted thirty road closures this morning. The thirty-first one cut us off.',
-  },
-  {
-    id: 'WLOP',
-    name: 'WLOP 93.1',
-    host: 'Loop Long',
-    style: 'House',
-    bpm: 124,
-    key: 45,
-    changes: [0, 0, 8, 10],
-    line: 'Clock in on the one. Clock out when the bakery opens.',
-  },
-  {
-    id: 'WBRK',
-    name: 'WBRK 105.5',
-    host: 'Cass',
-    style: 'Instrumental hip-hop',
-    bpm: 84,
-    key: 48,
-    changes: [0, 5, 3, 7],
-    line: 'Two courts open at the park. One hoop has a net. Choose your team accordingly.',
-  },
-]
 const ads = [
   'Pork Authority • Our tenderloins hang over both sides of the plate. Wide load permit included.',
   'Switchyard Savings • Ask about our fixed rate. The doors open again on Tuesday.',
@@ -305,6 +255,10 @@ function createMixer(events: EventsBus) {
   audio.preload = 'auto'
   const music = ctx.createMediaElementSource(audio)
   music.connect(radio)
+  // The player can browse stations without restarting each record. Keep a
+  // single media element and stream only the currently selected station.
+  const positions = new Map<number, { file: string; time: number }>()
+  let loading: AbortController | undefined
   let selected = 0,
     files: string[] = [],
     index = 0,
@@ -317,18 +271,19 @@ function createMixer(events: EventsBus) {
   events.on('dialogue', () => {
     lastDialogue = ctx.currentTime
   })
-  function playTrack() {
+  function playTrack(offset?: number) {
     if (!files.length || !selected || muted) return
     const request = version
     const file = files[index]
     if (audio.src !== file) audio.src = file
+    if (offset !== undefined) audio.currentTime = offset
     audio
       .play()
       .then(() => {
-        if (version === request) streaming = true
+        if (version === request && !muted) streaming = true
       })
       .catch(() => {
-        if (request === version) {
+        if (request === version && !muted) {
           streaming = false
           files = []
         }
@@ -338,21 +293,28 @@ function createMixer(events: EventsBus) {
     if (!files.length) return
     index = (index + 1) % files.length
     streaming = false
-    playTrack()
+    playTrack(0)
   })
   audio.addEventListener('waiting', () => {
     streaming = false
   })
   audio.addEventListener('playing', () => {
-    streaming = selected > 0
+    streaming = selected > 0 && !muted && files[index] === audio.src
   })
   audio.addEventListener('error', () => {
     streaming = false
   })
   function tune(choice: number) {
+    if (selected && files[index] === audio.src && !audio.ended)
+      positions.set(selected, { file: audio.src, time: audio.currentTime })
+    loading?.abort()
     selected = choice
     version++
     audio.pause()
+    if (audio.hasAttribute('src')) {
+      audio.removeAttribute('src')
+      audio.load()
+    }
     streaming = false
     files = []
     step = index = breakIndex = 0
@@ -362,7 +324,8 @@ function createMixer(events: EventsBus) {
     const request = version
     random = randomSequence(1996 + choice)
     const url = new URL(radioRoot + stations[choice - 1].id + '/playlist.json', location.href)
-    fetch(url)
+    loading = new AbortController()
+    fetch(url, { signal: loading.signal })
       .then(async (response) => {
         if (!response.ok) return
         const data = await response.json()
@@ -376,7 +339,9 @@ function createMixer(events: EventsBus) {
             ? [track.href]
             : []
         })
-        playTrack()
+        const previous = positions.get(choice)
+        if (previous) index = Math.max(0, files.indexOf(previous.file))
+        playTrack(previous?.file === files[index] ? previous?.time : 0)
       })
       .catch(() => {
         /* An unavailable local playlist keeps the procedural station playing. */
@@ -391,6 +356,7 @@ function createMixer(events: EventsBus) {
     paused: boolean,
     settings: Settings,
     liveBroadcasts = false,
+    speaking = false,
   ) {
     const t = ctx.currentTime
     const wet = weather === 'rain' || weather === 'thunderstorm'
@@ -430,7 +396,9 @@ function createMixer(events: EventsBus) {
       if (muted) audio.pause()
       else playTrack()
     }
-    glide(radio.gain, selected ? settings.radio * (t - lastDialogue < 3 ? 0.63 : 1) : 0, t)
+    // Release gradually between turns so the bed doesn't surge between speakers.
+    const level = speaking ? 0.18 : t - lastDialogue < 3 ? 0.36 : 1
+    glide(radio.gain, selected ? settings.radio * level : 0, t, speaking ? 0.028 : 0.26)
     glide(synth.gain, streaming ? 0 : 1, t)
     if (paused || !selected) return
     if (settings.subtitles && !liveBroadcasts && t > breakAt && t - lastDialogue > 8) {

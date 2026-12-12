@@ -3,10 +3,14 @@ import type { Game } from '../gameplay/game'
 import { at } from '../gameplay/locations'
 import { dist } from '../world/graph'
 import broadcasts from './broadcasts.json'
+import { stations } from './stations'
+import turns from './turns.json'
 
 type Broadcast = (typeof broadcasts)[number]
+const clipMs: Record<string, number> = turns
 type StationLog = {
   part: number
+  podcasts?: boolean
   heard: Record<string, number>
   lastReport: number
 }
@@ -14,14 +18,32 @@ type Listener = Progress & { airwaves?: Record<number, StationLog> }
 
 // Preserve each host's setup and punch line when tuning away. Local reports can
 // take a break between installments without advancing the regular program.
-const stations = Array.from({ length: 5 }, (_, index) => {
-  const rows = broadcasts.filter((line) => line.station === index + 1)
-  const intro = rows.find((line) => line.cue === 'intro')!
+const programs = stations.map((_, index) => {
+  const rows = broadcasts
+    .filter((line) => line.station === index + 1)
+    .map((line) => {
+      if (!line.program) return line
+      // Use the casting profile only for synthesis. Captions identify the on-air role.
+      const speaker =
+        line.speaker === 'passenger'
+          ? line.station === 7
+            ? 'Ray'
+            : 'Caller'
+          : line.speaker === 'narrator'
+            ? line.station === 7
+              ? 'Fran'
+              : 'June'
+            : line.speaker
+      return { ...line, speaker: line.program + ' · ' + speaker }
+    })
+  const intro = rows.find((line) => line.cue === 'intro')
+  const talk = rows.filter((line) => line.cue === 'talk')
   const show = rows.filter((line) => line.cue === 'show')
   const ads = rows.filter((line) => line.cue === 'ad')
   return {
-    schedule: [intro, show[0], show[1], ads[0], show[2], show[3], ads[1]],
-    reports: rows.filter((line) => !['intro', 'show', 'ad'].includes(line.cue)),
+    schedule: intro ? [intro, ...talk, show[0], show[1], ads[0], show[2], show[3], ads[1]] : talk,
+    reports: rows.filter((line) => !['intro', 'show', 'ad', 'talk'].includes(line.cue)),
+    inserted: intro ? talk.length : 0,
   }
 })
 
@@ -107,7 +129,7 @@ export class Radio {
     const game = this.game
     const p: Listener = game.progress
     const choice = p.radio
-    const station = stations[choice - 1]
+    const station = programs[choice - 1]
     if (
       !station ||
       !game.driving ||
@@ -131,6 +153,11 @@ export class Radio {
     const logs: Record<number, StationLog> = (p.airwaves ??= {})
     const log: StationLog = (logs[choice] ??= { part: 0, heard: {}, lastReport: -90 })
     const now = p.stats.playSeconds
+    // The five original station logs count the seven old slots starting at the ID.
+    if (!log.podcasts) {
+      if (log.part > 0) log.part += station.inserted
+      log.podcasts = true
+    }
     if (!station.schedule[log.part]) log.part = 0
     if (this.line) {
       // Commit on completion. A station change, exit or story interruption
@@ -141,18 +168,27 @@ export class Radio {
         log.heard[this.line.id] = mark(this.line, p)
         log.lastReport = now
       }
-      this.remaining = this.line.cue === 'intro' ? 3 : this.line.cue === 'ad' ? 35 : 18
+      if (this.line.cue === 'talk') {
+        const next = station.schedule[log.part]
+        this.remaining = next.program === this.line.program ? 0 : next.program ? 6 : 30
+      } else {
+        this.remaining = this.line.cue === 'intro' ? 9 : this.line.cue === 'ad' ? 35 : 18
+      }
       this.line = null
       return
     }
 
     const regular = station.schedule[log.part]
     const report =
-      log.part > 0 && now - log.lastReport >= 90
+      log.part > 0 && regular.cue !== 'talk' && now - log.lastReport >= 90
         ? station.reports.find((row) => relevant(row, game, hour, weather, log.heard[row.id]))
         : undefined
     this.line = report ?? regular
-    this.duration = Math.max(2.5, 0.9 + this.line.text.split(/\s+/).length * 0.435)
+    // Recorded turns need a shorter gap than standalone announcements.
+    const ms = clipMs[this.line.id]
+    this.duration = ms
+      ? ms / 1000 + 0.36
+      : Math.max(2.5, 0.9 + this.line.text.split(/\s+/).length * 0.435)
     this.remaining = this.duration
   }
 }
