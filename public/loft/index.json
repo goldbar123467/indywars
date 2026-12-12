@@ -1,0 +1,40 @@
+{
+  "file": "loft.2483cb665da4.glb",
+  "spawn": [
+    1.45,
+    -2.85,
+    2.35
+  ],
+  "actions": [
+    {
+      "x": 7,
+      "z": -8,
+      "type": "elevator",
+      "label": "Take elevator to garage"
+    },
+    {
+      "x": 6.82,
+      "z": 5.65,
+      "type": "bed",
+      "label": "Rest"
+    },
+    {
+      "x": 6.85,
+      "z": 0.95,
+      "type": "wardrobe",
+      "label": "Change outfit"
+    },
+    {
+      "x": -1.22,
+      "z": 6.55,
+      "type": "stereo",
+      "label": "Toggle stereo"
+    },
+    {
+      "x": -6,
+      "z": 12.75,
+      "type": "view",
+      "label": "Look out over downtown"
+    }
+  ]
+}
