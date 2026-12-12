@@ -1,0 +1,37 @@
+{
+  "tiles": [
+    {
+      "key": "buskers_circle",
+      "file": "buskers_circle.7b16c6a0e4b6.glb",
+      "bounds": [
+        -27,
+        35,
+        -21,
+        41
+      ],
+      "bytes": 384468
+    },
+    {
+      "key": "buskers_mass",
+      "file": "buskers_mass.f640f3789498.glb",
+      "bounds": [
+        939,
+        -898,
+        943,
+        -894
+      ],
+      "bytes": 201500
+    },
+    {
+      "key": "buskers_ripple",
+      "file": "buskers_ripple.936652e56dcd.glb",
+      "bounds": [
+        1298,
+        -11236,
+        1304,
+        -11231
+      ],
+      "bytes": 167892
+    }
+  ]
+}
