@@ -1,0 +1,39 @@
+{
+  "tiles": [
+    {
+      "key": "bazaar_meridian",
+      "file": "bazaar_meridian.93c917555d99.glb",
+      "bounds": [
+        7,
+        87,
+        10,
+        89
+      ],
+      "bytes": 112872
+    },
+    {
+      "key": "bazaar_canal",
+      "file": "bazaar_canal.03e5cf728095.glb",
+      "bounds": [
+        -620,
+        -619,
+        -616,
+        -606
+      ],
+      "bytes": 342160
+    },
+    {
+      "key": "bazaar_fountain",
+      "file": "bazaar_fountain.12d77e9563db.glb",
+      "bounds": [
+        1534,
+        1822,
+        1547,
+        1830
+      ],
+      "bytes": 336156
+    }
+  ],
+  "attribution": "© OpenStreetMap contributors",
+  "license": "ODbL-1.0"
+}
