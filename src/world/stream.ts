@@ -17,6 +17,7 @@ type Decoder = { worker: Worker; task?: Request }
 type Indexed = Tile & { file: string; bytes: number }
 const vegetation = /^(Foliage|Tree|Grass|Leaf|Crown)/
 const surface = /^(Roads|Ground|Buildings|Metro)/
+const localLayers = ['streets', 'shops', 'greenery', 'vendors', 'buskers', 'bazaar', 'motors']
 const depth = (p: Point, item: Point & { radius: number }) =>
   Math.hypot(item.x - p.x, item.z - p.z) - item.radius
 function range(p: Point, bounds: number[]) {
@@ -68,7 +69,7 @@ export class Stream {
         url: new URL(entry.file, this.assetRoot).href,
       })
     }
-    for (const name of ['metro', 'sites']) void this.index(name)
+    for (const name of [...localLayers, 'metro', 'sites']) void this.index(name)
     const count = navigator.hardwareConcurrency >= 6 ? 2 : 1
     for (let i = 0; i < count; i++) this.decoders.push(this.decoder())
   }
@@ -148,11 +149,13 @@ export class Stream {
       if (d > radius + 245) continue
       // At a four-way tile seam, prefer the named district and the small
       // local site models over distant pieces of the county road grid.
-      const priority = /^detail_[a-z]/.test(source.key)
-        ? -100
-        : source.key.startsWith('sites/')
-          ? -45
-          : 0
+      const priority = localLayers.includes(source.key.split('/', 1)[0])
+        ? -125
+        : /^detail_[a-z]/.test(source.key)
+          ? -100
+          : source.key.startsWith('sites/')
+            ? -45
+            : 0
       near.push({ source, score: d + priority + Math.min(38, source.bytes / 100000) })
     }
     near.sort((a, b) => a.score - b.score)
