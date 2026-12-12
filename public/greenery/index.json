@@ -1,0 +1,31 @@
+{
+  "tiles": [
+    {
+      "key": "meridian",
+      "label": "Circle gardens and Meridian Street",
+      "file": "meridian.8be6dc44f402.glb",
+      "bounds": [
+        -117,
+        -1021,
+        159,
+        286
+      ],
+      "bytes": 2776296
+    },
+    {
+      "key": "mass_ave",
+      "label": "Mass Ave in bloom",
+      "file": "mass_ave.f0d5c4096b8b.glb",
+      "bounds": [
+        350,
+        -1215,
+        1330,
+        -340
+      ],
+      "bytes": 742544
+    }
+  ],
+  "attribution": "© OpenStreetMap contributors",
+  "license": "ODbL-1.0",
+  "source": "map.a0f874339320.json.gz"
+}
