@@ -24,7 +24,8 @@ const io = new NodeIO()
   .registerDependencies({ 'meshopt.encoder': MeshoptEncoder })
 const doc = await io.read(root + '.cache/advertising/hardware.glb')
 await doc.transform(dedup(), prune(), weld(), reorder({ encoder: MeshoptEncoder, target: 'size' }))
-doc.createExtension(EXTMeshoptCompression)
+doc
+  .createExtension(EXTMeshoptCompression)
   .setRequired(true)
   .setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.FILTER })
 const mounts = {}
@@ -41,6 +42,8 @@ const out = root + 'public/advertising/'
 mkdirSync(out, { recursive: true })
 writeFileSync(out + file, bytes)
 // Statically imported by Vite so the first drive needs only one request.
-writeFileSync(root + 'src/advertising/manifest.json',
-  JSON.stringify({ file, bytes: bytes.length, mounts }, null, 2) + '\n')
+writeFileSync(
+  root + 'src/advertising/manifest.json',
+  JSON.stringify({ file, bytes: bytes.length, mounts }, null, 2) + '\n',
+)
 console.log(file, bytes.length, 'bytes', mounts)

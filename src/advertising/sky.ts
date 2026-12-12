@@ -157,7 +157,7 @@ function gridwear(c: Surface) {
   c.restore()
   type(c, 'GRID', '#f6f8fc', 42, 94, 423, 145)
   type(c, 'WEAR', lime, 39, 256, 423, 141)
-  type(c, 'SOUTH MERIDIAN', '#f6f8fc', 47, 436, 342, 30)
+  type(c, 'NORTH MERIDIAN', '#f6f8fc', 47, 436, 342, 30)
   // A satin pit jacket with dropped shoulders, contrast piping and a stitched back patch.
   c.save()
   c.translate(835, 254)
