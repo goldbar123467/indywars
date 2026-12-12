@@ -1,0 +1,92 @@
+{
+  "coupe": {
+    "name": "Comet R",
+    "mass": 1180,
+    "torque": [2380, 2670, 2420, 1910],
+    "gears": [11, 21, 31, 40, 50],
+    "grip": 3.2,
+    "drift": 0.28,
+    "suspension": 33,
+    "top": 50
+  },
+  "sedan": {
+    "name": "Keystone",
+    "mass": 1380,
+    "torque": [1890, 2310, 2200, 1550],
+    "gears": [12, 22, 30, 40],
+    "grip": 3.6,
+    "drift": 0.42,
+    "suspension": 31,
+    "top": 41
+  },
+  "ccpd": {
+    "name": "CCPD Interceptor",
+    "mass": 1550,
+    "torque": [2670, 3050, 2810, 2440],
+    "gears": [14, 25, 36, 45, 53],
+    "grip": 3.9,
+    "drift": 0.35,
+    "suspension": 38,
+    "top": 53
+  },
+  "taxi": {
+    "name": "Yellow Finch",
+    "mass": 1350,
+    "torque": [1850, 2480, 2010, 1820],
+    "gears": [11, 21, 31, 41],
+    "grip": 3.7,
+    "drift": 0.43,
+    "suspension": 30,
+    "top": 43
+  },
+  "pickup": {
+    "name": "Granger 4×4",
+    "mass": 1840,
+    "torque": [2700, 3230, 2970, 2320],
+    "gears": [9, 20, 31, 40],
+    "grip": 3.1,
+    "drift": 0.38,
+    "suspension": 28,
+    "top": 40
+  },
+  "suv": {
+    "name": "Monarch",
+    "mass": 1730,
+    "torque": [2290, 2860, 2680, 2080],
+    "gears": [10, 22, 30, 40],
+    "grip": 3.4,
+    "drift": 0.55,
+    "suspension": 32,
+    "top": 42
+  },
+  "bus": {
+    "name": "CircleGo Local",
+    "mass": 6200,
+    "torque": [5000, 6110, 6010, 5510],
+    "gears": [8, 16, 24, 32],
+    "grip": 4.3,
+    "drift": 0.72,
+    "suspension": 36,
+    "top": 32
+  },
+  "truck": {
+    "name": "Loadstar",
+    "mass": 3300,
+    "torque": [3820, 4250, 4080, 3300],
+    "gears": [9, 18, 26, 36],
+    "grip": 3.8,
+    "drift": 0.64,
+    "suspension": 34,
+    "top": 36
+  },
+  "racer": {
+    "name": "Vortex 500",
+    "mass": 820,
+    "torque": [2550, 3010, 2920, 2540],
+    "gears": [17, 32, 48, 60, 73, 84],
+    "grip": 5.8,
+    "drift": 0.48,
+    "suspension": 48,
+    "top": 84
+  }
+}
