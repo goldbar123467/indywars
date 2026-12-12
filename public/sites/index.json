@@ -1,0 +1,68 @@
+{
+  "tiles": [
+    {
+      "key": "site_airport",
+      "file": "site_airport.18e770e0be6c.glb",
+      "bounds": [
+        -12587,
+        5503,
+        -11512,
+        6702
+      ],
+      "bytes": 453004,
+      "label": "Crosswind International"
+    },
+    {
+      "key": "site_fairgrounds",
+      "file": "site_fairgrounds.50e6fb46c052.glb",
+      "bounds": [
+        1674,
+        -6978,
+        2372,
+        -6444
+      ],
+      "bytes": 323224,
+      "label": "Ribbon Mile Fairgrounds"
+    },
+    {
+      "key": "site_garfield",
+      "file": "site_garfield.47f67125550d.glb",
+      "bounds": [
+        1283,
+        3977,
+        1500,
+        4118
+      ],
+      "bytes": 397468,
+      "label": "Southside Glasshouse & Sunken Gardens"
+    },
+    {
+      "key": "site_campus",
+      "file": "site_campus.e1d8d2fbc27f.glb",
+      "bounds": [
+        -1158,
+        -8377,
+        -734,
+        -8089
+      ],
+      "bytes": 389060,
+      "label": "Lake Road Observatory & Redbrick Fieldhouse"
+    },
+    {
+      "key": "site_gallery",
+      "file": "site_gallery.8e462601ce2d.glb",
+      "bounds": [
+        -2478,
+        -6474,
+        -2139,
+        -6307
+      ],
+      "bytes": 462868,
+      "label": "Riverbend Museum & Sculpture Gardens"
+    }
+  ],
+  "attribution": "© OpenStreetMap contributors (ODbL)",
+  "license": "ODbL-1.0",
+  "source": "https://download.geofabrik.de/north-america/us/indiana.html",
+  "snapshot": "indiana-261211.osm.pbf"
+}
