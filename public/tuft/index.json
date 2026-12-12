@@ -1,0 +1,46 @@
+{
+  "models": [
+    {
+      "key": "tuft_lawn",
+      "file": "tuft_lawn.6893ecd4a363.glb",
+      "height": 0.313,
+      "radius": 1.166,
+      "low": "tuft_lawn_low.1e01e4e96754.glb"
+    },
+    {
+      "key": "tuft_clover",
+      "file": "tuft_clover.a171ea9dcd76.glb",
+      "height": 0.334,
+      "radius": 1.177,
+      "low": "tuft_clover_low.aa8c09121a60.glb"
+    },
+    {
+      "key": "tuft_oat",
+      "file": "tuft_oat.c027e9b3ba47.glb",
+      "height": 0.707,
+      "radius": 1.22,
+      "low": "tuft_oat_low.0dce03cb38d1.glb"
+    },
+    {
+      "key": "tuft_rough",
+      "file": "tuft_rough.60e721e1a57e.glb",
+      "height": 0.492,
+      "radius": 1.354,
+      "low": "tuft_rough_low.ccb191e81e4c.glb"
+    },
+    {
+      "key": "tuft_susan",
+      "file": "tuft_susan.4eea42607eca.glb",
+      "height": 0.668,
+      "radius": 1.185,
+      "low": "tuft_susan_low.e29ec19da2f5.glb"
+    },
+    {
+      "key": "tuft_violet",
+      "file": "tuft_violet.bb2b5170ff0d.glb",
+      "height": 0.697,
+      "radius": 1.155,
+      "low": "tuft_violet_low.049b45fd2644.glb"
+    }
+  ]
+}
