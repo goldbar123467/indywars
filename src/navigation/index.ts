@@ -1,10 +1,11 @@
 import type { Settings } from '../core/save'
 import type { Game } from '../gameplay/game'
-import { dist, towards, type Network, type Point } from '../world/graph'
+import { dist, towards, type Network, type Point, type Router } from '../world/graph'
 import type { GpsMessage } from './gps.worker'
 import { drawRadar } from './radar'
+import { streetProbe, WalkingAccess, walkingEnd, walkingRouter } from './walking'
 
-type Search = { from: Point; to: Point; sent: number }
+type Search = { from: Point; to: Point; sent: number; driving: boolean }
 type Plan = Search & { path: Point[] }
 const copy = ({ x, z }: Point): Point => ({ x, z })
 
@@ -44,6 +45,10 @@ export class Navigation {
   private net: Network
   private readonly empty: Point[] = []
   private worker: Worker | null = null
+  private access?: WalkingAccess
+  private sentAccess = false
+  private localFoot?: Router
+  private readonly approach: Point[] = []
   private local = typeof Worker === 'undefined'
   private pending: Search | null = null
   private plan: Plan | null = null
@@ -55,11 +60,14 @@ export class Navigation {
   private stopWorker() {
     this.worker?.terminate()
     this.worker = null
+    this.sentAccess = false
     this.pending = null
   }
 
   dispose() {
     this.stopWorker()
+    this.access = undefined
+    this.localFoot = undefined
     this.plan = null
     this.game.path = this.empty
   }
@@ -87,26 +95,46 @@ export class Navigation {
   }
 
   private search(player: Point, target: Point, sent: number) {
+    const { driving } = this.game
+    const walking = !driving
+    if (walking) {
+      this.access ??= new WalkingAccess(this.net)
+      if (!this.access.collect()) return
+    }
     const from = copy(player)
     const to = copy(target)
-    const request = { from, to, sent }
+    const request = { from, to, sent, driving }
+    const shop = this.game.shops?.find((s) => s.x === to.x && s.z === to.z)
+    const probe = streetProbe(to, shop?.yaw)
+    const start = walking ? walkingEnd(this.net, from) : this.net.snap(from)
+    const end = walking ? walkingEnd(this.net, to, probe) : { ...this.net.snap(probe), ...to }
     if (!this.local) {
       try {
         const worker = this.worker ?? this.startWorker()
         this.pending = request
-        worker.postMessage({ from: this.net.snap(from), to: this.net.snap(to) } satisfies GpsMessage)
+        const flags = walking && !this.sentAccess ? this.access?.flags : undefined
+        worker.postMessage({ from: start, to: end, walking, flags } satisfies GpsMessage)
+        if (flags) this.sentAccess = true
         return
       } catch {
         this.fallback()
       }
     }
-    this.finish(request, this.net.route(from, to))
+    if (walking && this.access) {
+      this.localFoot ??= walkingRouter(this.net.routingData(), this.access.flags)
+      this.finish(request, this.localFoot.route(start, end, 8192))
+    } else {
+      const path = this.net.route(from, probe)
+      if (shop && path.length) path.push(to)
+      this.finish(request, path)
+    }
   }
 
   private finish(request: Search, path: Point[]) {
     this.pending = null
-    const { destination, pose, net } = this.game
-    if (!destination || this.net !== net || dist(request.from, pose) > 48) return
+    const { destination, pose, net, driving } = this.game
+    if (!destination || this.net !== net || request.driving !== driving || dist(request.from, pose) > 48)
+      return
     if (dist(request.to, destination) > this.tolerance()) return
     if (path.length >= 2) {
       path.unshift(request.from)
@@ -122,7 +150,7 @@ export class Navigation {
   }
 
   private navigate() {
-    const { net, destination, pose } = this.game
+    const { net, destination, pose, driving } = this.game
     if (this.net !== net) {
       this.dispose()
       this.net = net
@@ -139,8 +167,19 @@ export class Navigation {
       this.game.path = this.empty
       return
     }
+    // At the storefront, do not lead the player back to the road centre.
+    if (!driving && dist(pose, destination) <= 20) {
+      const shop = this.game.shops?.find((s) => s.x === destination.x && s.z === destination.z)
+      if (shop && (pose.x - shop.x) * Math.sin(shop.yaw) + (pose.z - shop.z) * Math.cos(shop.yaw) >= 0) {
+        this.plan = null
+        this.approach[0] = copy(pose)
+        this.approach[1] = copy(destination)
+        this.game.path = this.approach
+        return
+      }
+    }
     const moved = this.plan ? dist(this.plan.to, destination) : Infinity
-    if (moved > this.tolerance()) this.plan = null
+    if (moved > this.tolerance() || this.plan?.driving !== driving) this.plan = null
     const plan = this.plan
     const drift = plan?.path.length
       ? advance(plan.path, pose, destination)
