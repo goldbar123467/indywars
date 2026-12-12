@@ -150,7 +150,17 @@ def blocks(world):
                     panel(col, col+w, 0, height, wall, 0.126)
                 panel(0, d, 4, 4.4, "e8e2d4", 0.22)
                 if d>10 and height>6:
+                    awning = ["1f514d", "283749", "b24b28", "806a58", "375671"][key % 5]
                     segment(roofs, a, b, 1.31, 4.1, "9c9d9c", -0.61)
+                    if hypot(*a)<230:
+                        panel(0, d, 3.67, 4.1, awning, 1.257)
+                        panel(0, d, 3.67, 3.73, "eee3c8", 1.26)
+                        for left in range(2, int(d)-3, 9):
+                            panel(left, left+2.53, 0.01, 3.12, "a6a399", 0.167)
+                            for offset in [0.11, 1.31]:
+                                panel(left+offset, left+offset+1.11, 0.05, 3.02, "263747", 0.18)
+                                panel(left+offset, left+offset+1.11, 1.17, 1.24, "adab9f", 0.2)
+                        panel(0, d, 0, 0.3, "808381", 0.12)
         if height>45:
             cx = sum(x for x, _ in pts)/len(pts)
             cy = sum(y for _, y in pts)/len(pts)
@@ -208,7 +218,10 @@ def monument():
     m.loft([rect(-0.63, 0, 80.7, 0.63, 0.77), rect(-2, 0, 85.6, 0.46, 0.56)], "Bronze")
     pillar(m, -2, 0, 85.6, 86.7, 0.56, "Brass")
     m.finish("Circle", True)
-    proxy("plinth", 0, 0, 2.25, 40, 40, 4.5)
+    # Stop the placeholder car at the raised curb before it intersects the stairs.
+    island = Mesh()
+    pillar(island, 0, 0, -0.4, 2.1, 50.99, "Rubber", 128)
+    island.finish("COL_island")
 
 
 def build():
