@@ -25,7 +25,7 @@ class Role {
   private readonly head?: T.Object3D
   private readonly jaw?: T.Object3D
   private readonly sampledHead = new T.Quaternion()
-  private readonly sampledJaw = new T.Quaternion()
+  private readonly restJaw = new T.Quaternion()
   private readonly clips = new Map<string, T.AnimationClip>()
   private readonly phase: number
   private active?: T.AnimationAction
@@ -45,6 +45,7 @@ class Role {
     })
     this.head = model.getObjectByName('head')
     this.jaw = model.getObjectByName('jaw')
+    if (this.jaw) this.restJaw.copy(this.jaw.quaternion)
     this.mixer = new T.AnimationMixer(model)
     for (const clip of gltf.animations) this.clips.set(clip.name, clip)
     // Offset idle breathing and the tempo of gestures, even on a mission replay.
@@ -58,7 +59,6 @@ class Role {
     // Restore the sampled pose first. The mixer skips writing unchanged tracks.
     if (this.active) {
       this.head?.quaternion.copy(this.sampledHead)
-      this.jaw?.quaternion.copy(this.sampledJaw)
     } else {
       this.gaze = look
     }
@@ -79,9 +79,9 @@ class Role {
       this.head.rotateX(-nod - 0.027 * this.speech)
     }
     if (this.jaw) {
-      this.sampledJaw.copy(this.jaw.quaternion)
-      // The talk clip already articulates the jaw. Other gestures need the full cue.
-      this.jaw.rotateX(-(clip.name === 'talk' ? 0.032 : 0.085) * this.speech)
+      // Override the looping talk track so pauses in the recording close the mouth.
+      this.jaw.quaternion.copy(this.restJaw)
+      this.jaw.rotateX(-0.09 * this.speech)
       this.jaw.scale.y = 1 + 0.58 * this.speech
     }
   }
@@ -89,9 +89,11 @@ class Role {
   reset() {
     if (!this.active) return
     this.head?.quaternion.copy(this.sampledHead)
-    this.jaw?.quaternion.copy(this.sampledJaw)
-    if (this.jaw) this.jaw.scale.y = 1
     this.mixer.stopAllAction()
+    if (this.jaw) {
+      this.jaw.quaternion.copy(this.restJaw)
+      this.jaw.scale.y = 1
+    }
     this.mixer.time = 0
     this.active = undefined
     this.speech = 0
