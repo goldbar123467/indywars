@@ -1,20 +1,45 @@
 # Circle City after hours
 
-In free roam, pull over on Court Street before 5 pm and look for **Side order**. Dot has six pounds of pickles for Painbridge Fieldhouse. Press **E** to take the run. Follow the pin and stop near the destination for $95. Tune with **T** while driving. The sixth position turns the radio off.
+In free roam, pull over on Court Street before 5 pm and look for **Side order**. Dot has six pounds of pickles for Painbridge Fieldhouse. Press **E** to take the run. Follow the pin and stop near the destination for $95. While driving, press **T** or the left gamepad bumper to cycle through seven stations and back to off.
 
 ## Radio
 
-[The script](../src/universe/broadcasts.json) contains 50 original lines, with stable voice keys from `air-0` through `air-49`. Each station has an introduction, four installments, two ads and three conditional reports.
+[The script](../src/universe/broadcasts.json) contains 128 voiced lines. The five music stations each have a short podcast or call-in show, an introduction, four regular host breaks, two ads and three conditional reports. Two dedicated talk networks run three shows each, with six seconds of music between shows. All callers, sports results and proposed local policies are fictional.
 
 | Channel | Program | Reports |
 | --- | --- | --- |
-| 1 · WRPL 88.3 | Bea reads Monon missed connections | Broad Ripple, rain, correction after story 10 |
-| 2 · WREV 101.7 | Mags calls the bus versus the wedding cake | Oval, Vortex 500, completed races |
-| 3 · WFLD 96.9 | Sonny counts road closures | Golden barrels, Granger, early mornings |
-| 4 · WLOP 93.1 | Loop builds a beat from night shift sounds | Late hours, Yellow Finch, garage after story 1 |
-| 5 · WBRK 105.5 | Cass covers the north court pickup game | Fieldhouse, landed jumps, GrubHoosier runs |
+| 1 · WRPL 88.3 | Side A, a Ripple Records podcast | Broad Ripple, rain, correction after story 10 |
+| 2 · WREV 101.7 | Open Hood, a garage phone-in with Kit | Oval, Vortex 500, completed races |
+| 3 · WFLD 96.9 | County Lines, Sonny's oral histories | Golden barrels, Granger, early mornings |
+| 4 · WLOP 93.1 | Last Out, Loop's night shift podcast | Late hours, Yellow Finch, garage after story 1 |
+| 5 · WBRK 105.5 | Bench Seat, Cass on pickup basketball | Fieldhouse, landed jumps, GrubHoosier runs |
+| 6 · WBOX 97.3 | The Box, Pit Wall, Fourth and Short | Pacemakers play-by-play, Oval analysis, Clydes calls |
+| 7 · WCRN 103.9 | Right of Center, Shop Floor, The Local Hour | Ray and Fran give conservative opinions on stadium taxes, permits and transit contracts |
 
-The station remembers each finished installment. Tuning away halfway leaves it available for next time. Reports can use a break every 90 play seconds per station. Repeat location, weather, time or vehicle reports require six minutes. Deeds require a new count and story reports air once per save. Radio speech pauses during missions. The main loop owns voice playback, subtitles, music and the switch disabling legacy DJ lines. Radio captions follow the shared story timing formula. The host can pass `game.universe.lineElapsed` to `voices.play` to resume at the correct offset after pausing.
+Each station remembers finished turns in the save. Tuning away halfway leaves the unfinished turn available for next time. Returning to a station in the same browser session resumes the interrupted record. Radio speech pauses during missions. Reports can use a break every 90 play seconds per music station, outside conversations. Repeated location, weather, time or vehicle reports require six minutes. Deeds require a new count and story reports air once per save.
+
+The original 50 `air-*` lines use the shared story timing formula. The 78 `talk-*` turns use [encoded durations in milliseconds](../src/universe/turns.json) plus 360 ms of headroom. They add 371.36 seconds of speech and 4,537,992 bytes to the [original voice render](VOICES.md). The same local voice profiles were used. The passenger and narrator profiles play Ray and Fran on WCRN. Rebuild using the voice instructions, then run `node src/universe/measure.mjs` to refresh the talk timings. The host passes `game.universe.lineElapsed` when resuming a paused voice. Music drops to 18% of its normal gain during speech.
+
+## Music credits
+
+Each author marked the linked recording [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) on OpenGameArt, checked December 11, 2026. The [station playlists](../public/audio/radio) record the artist, title, source page, download URL and dedication for each track. No external service is contacted in game. Only the current station streams. A missing playlist or unplayable track falls back to procedural music.
+
+| Station | Track and source | Creator |
+| --- | --- | --- |
+| WRPL | [Guitar Tunes](https://opengameart.org/content/guitar-tunes) | Centurion_of_war |
+| WRPL | [Chills](https://opengameart.org/content/chills) | Holizna |
+| WREV | [Hot Roadway (Remake)](https://opengameart.org/content/hot-roadway-remake) | MintoDog |
+| WREV | [Super Wreck Roadway](https://opengameart.org/content/super-wreck-roadway) | Umplix |
+| WFLD | [Country](https://opengameart.org/content/country) | Alex McCulloch (Pro Sensory) |
+| WFLD | [Spaghetti Western](https://opengameart.org/content/spaghetti-western) | Julie Damsgaard / Spring Spring / Spring Enterprises |
+| WLOP | [Silent Dance Floor](https://opengameart.org/content/dance-music-pack) | Umplix |
+| WLOP | [Twin Layers](https://opengameart.org/content/dance-music-pack) | Umplix |
+| WBRK | [Glitch Stairs](https://opengameart.org/content/glitch-stairs) | Fupi |
+| WBRK | [LoFi Hip Hop](https://opengameart.org/content/lofi-hip-hop) | omfgdude |
+| WBOX | [The Celebrity](https://opengameart.org/content/dance-music-pack) | Umplix |
+| WCRN | [Electro](https://opengameart.org/content/electro) | Alex McCulloch (Pro Sensory) |
+
+The twelve full tracks run 24 minutes 27 seconds and use 20,544,560 bytes. The soundtrack was normalized with FFmpeg using `loudnorm=I=-17:TP=-2.5:LRA=8,aresample=44100` and encoded as 112 kb/s stereo MP3 with title, artist and license tags. No track was cut into excerpts.
 
 ## Calendar and offers
 
@@ -48,6 +73,6 @@ The version 2 snapshot already clones progress. Optional keys are `calendarDay`,
 1. In a fresh free roam slot, accept Side order, save halfway, reload, confirm the route stays unpinned until **E**, and stop at the fieldhouse. Check the $95 delta once and the saved cooldown.
 2. Replace the destination with a manual pin. Confirm no reward and verify that the manual pin survives. Repeat with a story job, a vehicle exit and fast travel.
 3. Cross midnight and reload. Check weekday continuity, overnight offers, weather gates and post-story offers.
-4. Tune each station, change channels mid-line, begin a job and return to free roam. Check one voice per caption, the normal music gaps and station progress. Verify that Bea's correction stays locked until story 10.
+4. Tune each station, change channels mid-line, begin a job and return to free roam. Check one voice per caption, music ducking and station progress. Verify that Bea's correction stays locked until story 10. On WBOX and WCRN, listen through one program change and pause during a sentence.
 
-These checks are pending integrated QA. Authoring and source review covered the simulation interfaces, story gates and script handoff. Pickup and drop positions use the nearest mapped road. Individual route reachability, audio timing and browser performance still need playtesting.
+Integrated playtesting remains with the main team. A standalone simulation covered the seven-station cycle, all 78 new turns in order, job interruption, vehicle exit and a pre-podcast station save. FFmpeg decoded all twelve music files and all new voices. Individual route reachability, playback under network pressure and in-game mix balance still need playtesting.
