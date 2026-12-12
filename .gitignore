@@ -5,6 +5,8 @@ dist/
 __pycache__/
 *.pyc
 data/osm/*.gz
+data/osm/*.pbf
+data/osm/county/
 test-results/
 playwright-report/
 .env*

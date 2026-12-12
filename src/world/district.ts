@@ -1,5 +1,4 @@
 import * as T from 'three/webgpu'
-import { mx_noise_float, positionWorld } from 'three/tsl'
 import R from '@dimforge/rapier3d-compat'
 import type { Assets } from './assets'
 import { box } from '../physics/car'
@@ -30,13 +29,6 @@ export class District {
       if (!(obj instanceof T.Mesh) || !obj.visible) return
       obj.receiveShadow = true
       obj.castShadow = !['Ground', 'Roads', 'PaintLines'].includes(obj.name)
-      if (obj.name === 'Roads') {
-        const road = new T.MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.91 })
-        road.colorNode = mx_noise_float(positionWorld.xz.mul(13), 0.21, 1).add(
-          mx_noise_float(positionWorld.xz.mul(0.7), 0.16, 0),
-        )
-        obj.material = road
-      }
     })
     scene.add(city)
     const places: { cone: number[][]; barrel: number[][] } = { cone: [], barrel: [] }
