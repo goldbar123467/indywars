@@ -27,6 +27,10 @@ export class Universe {
     return this.game.mission ? null : this.radio.line
   }
 
+  get lineElapsed(): number {
+    return this.radio.lineElapsed
+  }
+
   get prompt(): string {
     return this.encounters.prompt
   }

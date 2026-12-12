@@ -89,8 +89,13 @@ export class Radio {
   line: Broadcast | null = null
   private tuned = 0
   private remaining = 0
+  private duration = 0
 
   constructor(private readonly game: Game) {}
+
+  get lineElapsed() {
+    return this.line ? this.duration - this.remaining : 0
+  }
 
   reset() {
     this.tuned = 0
@@ -147,6 +152,7 @@ export class Radio {
         ? station.reports.find((row) => relevant(row, game, hour, weather, log.heard[row.id]))
         : undefined
     this.line = report ?? regular
-    this.remaining = Math.max(2.5, 0.9 + this.line.text.split(/\s+/).length * 0.435)
+    this.duration = Math.max(2.5, 0.9 + this.line.text.split(/\s+/).length * 0.435)
+    this.remaining = this.duration
   }
 }

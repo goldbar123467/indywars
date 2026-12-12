@@ -14,7 +14,7 @@ In free roam, pull over on Court Street before 5 pm and look for **Side order**.
 | 4 · WLOP 93.1 | Loop builds a beat from night shift sounds | Late hours, Yellow Finch, garage after story 1 |
 | 5 · WBRK 105.5 | Cass covers the north court pickup game | Fieldhouse, landed jumps, GrubHoosier runs |
 
-The station remembers each finished installment. Tuning away halfway leaves it available for next time. Reports can use a break every 90 play seconds per station. Repeat location, weather, time or vehicle reports require six minutes. Deeds require a new count and story reports air once per save. Radio speech pauses during missions. The main loop owns voice playback, subtitles, music and the switch disabling legacy DJ lines. Radio captions follow the shared story timing formula.
+The station remembers each finished installment. Tuning away halfway leaves it available for next time. Reports can use a break every 90 play seconds per station. Repeat location, weather, time or vehicle reports require six minutes. Deeds require a new count and story reports air once per save. Radio speech pauses during missions. The main loop owns voice playback, subtitles, music and the switch disabling legacy DJ lines. Radio captions follow the shared story timing formula. The host can pass `game.universe.lineElapsed` to `voices.play` to resume at the correct offset after pausing.
 
 ## Calendar and offers
 
