@@ -23,6 +23,7 @@ export function graphicsOptions(query: URLSearchParams, gpu: boolean) {
     exposure: 1.02,
     fov: 58,
     grain: 0.15,
+    particles: 1,
     borders: false,
     focus: 8,
     aperture: 0,

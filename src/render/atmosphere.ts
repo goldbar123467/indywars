@@ -3,6 +3,7 @@ import {
   Fn,
   cameraPosition,
   float,
+  fog,
   fract,
   hash,
   instanceIndex,
@@ -53,9 +54,10 @@ function precipitation(
   scene.add(spray)
   return (camera: T.Camera) => {
     const flakes = state.weather === 'snow'
-    spray.visible = state.effects.particles && (flakes || s.rain.value > 0)
+    spray.visible = state.effects.particles && state.particles > 0 && (flakes || s.rain.value > 0)
     if (!spray.visible) return
-    spray.count = state.preset === 'Low' ? 1400 : state.preset === 'Medium' ? 4200 : count
+    const cap = state.preset === 'Low' ? 1400 : state.preset === 'Medium' ? 4200 : count
+    spray.count = Math.min(count, Math.round(cap * state.particles))
     origin.value.copy(camera.position)
     const t = s.clock.value
     drift.value.set(
@@ -108,7 +110,24 @@ export function atmosphere(scene: T.Scene, renderer: T.WebGPURenderer, state: Gr
   const dome = mix(daylight, nightSky, s.night)
   sky.material.colorNode = vec4(mix(dome, clouds, cover.mul(0.68)).add(flash), 1)
   const hemi = new T.HemisphereLight(0xe3f2ff, 0xefdccd, 1.42)
-  const fog = (scene.fog = new T.FogExp2(0xc6d9f1, 0.00118))
+  // Integrate an exponential density profile along the view ray. The uniform
+  // background portion keeps distant rooftops in the same air as the street.
+  const density = uniform(0.00118),
+    mist = uniform(new T.Color(0xc6d9f1))
+  const lowPoint = positionWorld.y.min(cameraPosition.y).max(0)
+  const delta = positionWorld.y.sub(cameraPosition.y).abs().mul(0.017).max(0.0005)
+  const layer = lowPoint.mul(-0.017).exp().mul(delta.negate().exp().oneMinus()).div(delta)
+  const path = positionWorld.sub(cameraPosition).length().mul(density).mul(layer.mul(0.67).add(0.33))
+  const scatter = direction
+    .dot(sky.sunPosition)
+    .max(0)
+    .pow(8)
+    .mul(s.night.oneMinus())
+    .mul(cover.oneMinus())
+  scene.fogNode = fog(
+    mist.add(vec3(0.21, 0.132, 0.057).mul(scatter)).add(flash),
+    path.mul(path).negate().exp().oneMinus(),
+  )
   const street = streetlights(scene, s)
   const particles = precipitation(scene, renderer, state, s)
   const probeScene = new T.Scene()
@@ -233,9 +252,9 @@ export function atmosphere(scene: T.Scene, renderer: T.WebGPURenderer, state: Gr
     hemi.groundColor.set(0xedd6c8).lerp(tint.set(0x8f80b9), night)
     hemi.intensity = day * (1.18 + cover.value * 0.22) + night * 0.52 + flash.value * 2.9
     scene.environmentIntensity = (0.43 - 0.21 * cover.value) * day + 0.48 * night
-    fog.color.set(0xc6dcef).lerp(tint.set(0xf6bc90), warmth).lerp(tint.set(0x34456a), night)
-    fog.color.lerp(tint.set(night > 0.5 ? 0x1d2a4e : 0x99aec4), cover.value * 0.84)
-    fog.density = state.effects.fog
+    mist.value.set(0xc6dcef).lerp(tint.set(0xf6bc90), warmth).lerp(tint.set(0x34456a), night)
+    mist.value.lerp(tint.set(night > 0.5 ? 0x1d2a4e : 0x99aec4), cover.value * 0.84)
+    density.value = state.effects.fog
       ? shot === 'mile_square'
         ? 0.00034
         : shot === 'circle_noon'
