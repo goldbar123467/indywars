@@ -2,16 +2,16 @@ import type { Context } from './types'
 
 // Names and little two-beat stories stay with the pedestrian across district boundaries.
 const names = [
-  'Sal', 'Ruth', 'Ellis', 'Jo', 'Lou', 'Paz', 'Curtis', 'Minnie',
+  'Gus', 'Ruth', 'Ellis', 'Jo', 'Lou', 'Paz', 'Curtis', 'Minnie',
   'Nico', 'Avis', 'Walt', 'Etta', 'Imani', 'Vern', 'Ray', 'Lark',
   'Alma', 'Ed', 'Carmen', 'Toby', 'Ira', 'Max', 'Dot', 'Shay',
-  'Lin', 'Rory', 'Mabel', 'Fern', 'Quinn', 'Abel', 'Izzy', 'Val',
+  'Lin', 'Rory', 'Mabel', 'Rae', 'Quinn', 'Abel', 'Izzy', 'Val',
   'Perry', 'Rosa', 'Em', 'Gwen', 'Syd', 'Tess', 'Drew', 'Malik',
-  'Jules', 'Nia', 'Cal', 'Cleo', 'Levon', 'Fran', 'Ari', 'Otis',
+  'Jules', 'Nia', 'Cal', 'Opal', 'Levon', 'Fran', 'Ari', 'Omar',
   'Morgan', 'Frankie', 'Noor', 'Ana', 'Dev', 'Jess', 'Della', 'Hal',
-  'Mel', 'Dana', 'Ollie', 'Ada', 'Oz', 'Toni', 'Pip', 'Mo',
-  'June', 'Kris', 'Len', 'Benny', 'Ren', 'Greta', 'Pat', 'Zuri',
-  'Ty', 'Wes', 'Flo', 'Andy', 'Casey', 'Sage', 'Nat', 'Kai',
+  'Mel', 'Dana', 'Ollie', 'Ada', 'Oz', 'Toni', 'Pip', 'Jada',
+  'Pearl', 'Kris', 'Dean', 'Benny', 'Ren', 'Greta', 'Pat', 'Zuri',
+  'Ty', 'Garrett', 'Flo', 'Andy', 'Casey', 'Sage', 'Nat', 'Kai',
 ]
 
 export const localName: (id: number, context: Context) => string = id => names[id % names.length]
