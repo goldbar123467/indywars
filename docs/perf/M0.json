@@ -1,0 +1,67 @@
+{
+  "date": "2026-12-12T01:25:29.469Z",
+  "commit": "fa4e28cd930bc0eb4c87668ed57e27fec4818e06",
+  "chrome": "158.0.8127.108",
+  "hardware": {
+    "vendorId": 4318,
+    "deviceId": 12036,
+    "subSysId": 1098781784,
+    "revision": 161,
+    "vendorString": "",
+    "deviceString": "NVIDIA GeForce RTX 5070",
+    "driverVendor": "NVIDIA",
+    "driverVersion": "32.0.16.1742"
+  },
+  "route": "downtown_drive",
+  "warmupSeconds": 2,
+  "runs": [
+    {
+      "backend": "WebGPU",
+      "preset": "High",
+      "width": 2560,
+      "height": 1440,
+      "buffer": [
+        2560,
+        1440
+      ],
+      "firstPlayableMs": 2183.800000011921,
+      "coldBytes": 5853110,
+      "frames": 3601,
+      "minScale": 1,
+      "elapsedMs": 30008.1,
+      "avgMs": 8.333268536517634,
+      "p95Ms": 8.400000000001455,
+      "p99Ms": 8.5,
+      "fps": 120.00093308140136,
+      "maxDraws": 89,
+      "maxTriangles": 435385,
+      "maxHeapMB": 46.575395,
+      "routeError": 0.680636849884344,
+      "distance": 406.8767738007255
+    },
+    {
+      "backend": "WebGL2",
+      "preset": "Low",
+      "width": 1920,
+      "height": 1080,
+      "buffer": [
+        1920,
+        1080
+      ],
+      "firstPlayableMs": 1855.4000000059605,
+      "coldBytes": 5853110,
+      "frames": 3601,
+      "minScale": 1,
+      "elapsedMs": 30008.2,
+      "avgMs": 8.333296306581506,
+      "p95Ms": 8.400000000001455,
+      "p99Ms": 8.5,
+      "fps": 120.0005331875954,
+      "maxDraws": 41,
+      "maxTriangles": 243991,
+      "maxHeapMB": 46.340242,
+      "routeError": 0.680636849884344,
+      "distance": 412.20598760133055
+    }
+  ]
+}
