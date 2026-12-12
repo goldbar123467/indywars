@@ -1,0 +1,1242 @@
+{
+  "tiles": [
+    {
+      "key": "meridian",
+      "file": "meridian.f16700365095.glb",
+      "bounds": [
+        -18,
+        74,
+        12,
+        142
+      ],
+      "bytes": 494196
+    },
+    {
+      "key": "retail_1_-2",
+      "file": "retail_1_-2.f917d6fb2c64.glb",
+      "bounds": [
+        762,
+        -1086,
+        1197,
+        -701
+      ],
+      "bytes": 701140
+    },
+    {
+      "key": "retail_2_-2",
+      "file": "retail_2_-2.985a8832ee10.glb",
+      "bounds": [
+        1263,
+        -1187,
+        1278,
+        -1145
+      ],
+      "bytes": 119828
+    },
+    {
+      "key": "retail_0_-1",
+      "file": "retail_0_-1.eaee6a2e8b35.glb",
+      "bounds": [
+        2,
+        -539,
+        583,
+        -4
+      ],
+      "bytes": 1044284
+    },
+    {
+      "key": "retail_1_1",
+      "file": "retail_1_1.a1cb255b4290.glb",
+      "bounds": [
+        852,
+        922,
+        1048,
+        1170
+      ],
+      "bytes": 155576
+    },
+    {
+      "key": "retail_2_3",
+      "file": "retail_2_3.4badf8d3879d.glb",
+      "bounds": [
+        1550,
+        1808,
+        1722,
+        1980
+      ],
+      "bytes": 174552
+    },
+    {
+      "key": "retail_2_0",
+      "file": "retail_2_0.4a4e01005080.glb",
+      "bounds": [
+        1570,
+        479,
+        1572,
+        490
+      ],
+      "bytes": 52616
+    },
+    {
+      "key": "retail_3_3",
+      "file": "retail_3_3.b87b89140527.glb",
+      "bounds": [
+        1920,
+        1805,
+        1970,
+        1808
+      ],
+      "bytes": 113172
+    },
+    {
+      "key": "retail_2_2",
+      "file": "retail_2_2.6239e17b5054.glb",
+      "bounds": [
+        1269,
+        1449,
+        1746,
+        1798
+      ],
+      "bytes": 571264
+    },
+    {
+      "key": "retail_2_-19",
+      "file": "retail_2_-19.d9f618b04989.glb",
+      "bounds": [
+        1282,
+        -11366,
+        1423,
+        -11039
+      ],
+      "bytes": 448896
+    },
+    {
+      "key": "retail_1_-19",
+      "file": "retail_1_-19.c568ea5cc461.glb",
+      "bounds": [
+        1035,
+        -11255,
+        1191,
+        -11182
+      ],
+      "bytes": 287112
+    },
+    {
+      "key": "retail_2_-20",
+      "file": "retail_2_-20.9a524e334665.glb",
+      "bounds": [
+        1306,
+        -11462,
+        1308,
+        -11451
+      ],
+      "bytes": 50988
+    },
+    {
+      "key": "retail_1_-20",
+      "file": "retail_1_-20.00b4869d7cb0.glb",
+      "bounds": [
+        1027,
+        -11548,
+        1029,
+        -11534
+      ],
+      "bytes": 51552
+    },
+    {
+      "key": "retail_-12_-4",
+      "file": "retail_-12_-4.f5bae50f596a.glb",
+      "bounds": [
+        -7191,
+        -2118,
+        -7019,
+        -1871
+      ],
+      "bytes": 372880
+    },
+    {
+      "key": "retail_-12_-3",
+      "file": "retail_-12_-3.8b0cad5bf055.glb",
+      "bounds": [
+        -7115,
+        -1631,
+        -7110,
+        -1420
+      ],
+      "bytes": 159984
+    },
+    {
+      "key": "retail_0_-2",
+      "file": "retail_0_-2.e93c3f2a3b1e.glb",
+      "bounds": [
+        192,
+        -831,
+        193,
+        -817
+      ],
+      "bytes": 54216
+    },
+    {
+      "key": "retail_-1_0",
+      "file": "retail_-1_0.629128daadb6.glb",
+      "bounds": [
+        -31,
+        291,
+        -21,
+        585
+      ],
+      "bytes": 107720
+    },
+    {
+      "key": "retail_0_0",
+      "file": "retail_0_0.c4a0a86f423b.glb",
+      "bounds": [
+        1,
+        89,
+        203,
+        394
+      ],
+      "bytes": 261056
+    },
+    {
+      "key": "retail_1_-1",
+      "file": "retail_1_-1.b6eea35cbc62.glb",
+      "bounds": [
+        638,
+        -303,
+        921,
+        -114
+      ],
+      "bytes": 424068
+    },
+    {
+      "key": "retail_-1_-1",
+      "file": "retail_-1_-1.9f699924ab94.glb",
+      "bounds": [
+        -482,
+        -312,
+        -114,
+        -171
+      ],
+      "bytes": 94740
+    },
+    {
+      "key": "retail_1_0",
+      "file": "retail_1_0.bc6beb6c3ade.glb",
+      "bounds": [
+        821,
+        37,
+        838,
+        39
+      ],
+      "bytes": 56784
+    },
+    {
+      "key": "retail_-1_1",
+      "file": "retail_-1_1.c04b34b8bd8b.glb",
+      "bounds": [
+        -32,
+        598,
+        -30,
+        614
+      ],
+      "bytes": 53352
+    }
+  ],
+  "shops": [
+    {
+      "id": "pork",
+      "kind": "diner",
+      "name": "Pork Authority",
+      "x": -15.68,
+      "z": 91,
+      "yaw": 1.609,
+      "width": 14
+    },
+    {
+      "id": "vinyl",
+      "kind": "records",
+      "name": "Ripple Records",
+      "x": 11.18,
+      "z": 94,
+      "yaw": -1.549,
+      "width": 13
+    },
+    {
+      "id": "pitfit",
+      "kind": "apparel",
+      "name": "Gridwear",
+      "x": 9.88,
+      "z": 122,
+      "yaw": -1.544,
+      "width": 14
+    },
+    {
+      "id": "pantry",
+      "kind": "market",
+      "name": "Circle Market",
+      "x": -17.33,
+      "z": 126,
+      "yaw": 1.6,
+      "width": 16
+    },
+    {
+      "id": "meridian-340403989-75",
+      "kind": "apparel",
+      "name": "Gridwear",
+      "x": -15.253,
+      "z": 79.41,
+      "yaw": 1.5323537367737086,
+      "width": 8.827
+    },
+    {
+      "id": "meridian-340965662-75",
+      "kind": "market",
+      "name": "Circle Market",
+      "x": 11.433,
+      "z": 81.36,
+      "yaw": -1.5911037268317143,
+      "width": 11.922
+    },
+    {
+      "id": "meridian-340965664-107",
+      "kind": "diner",
+      "name": "Pork Authority",
+      "x": 10.192,
+      "z": 110.91,
+      "yaw": -1.596735856503031,
+      "width": 7.823
+    },
+    {
+      "id": "meridian-340965664-129",
+      "kind": "records",
+      "name": "Ripple Records",
+      "x": 9.564,
+      "z": 135.09,
+      "yaw": -1.596735856503031,
+      "width": 11.824
+    },
+    {
+      "id": "meridian-340403990-107",
+      "kind": "records",
+      "name": "Ripple Records",
+      "x": -16.943,
+      "z": 112.41,
+      "yaw": 1.5427992939061683,
+      "width": 10.824
+    },
+    {
+      "id": "meridian-340403990-134",
+      "kind": "apparel",
+      "name": "Gridwear",
+      "x": -17.648,
+      "z": 137.59,
+      "yaw": 1.5427992939061683,
+      "width": 6.823
+    },
+    {
+      "id": "mass-242890780",
+      "kind": "diner",
+      "name": "Pork Authority",
+      "x": 1193.655,
+      "z": -1082.13,
+      "yaw": -2.3765425585890405,
+      "width": 9.218
+    },
+    {
+      "id": "mass-203439406",
+      "kind": "market",
+      "name": "Circle Market",
+      "x": 1035.435,
+      "z": -976.215,
+      "yaw": 0.7258940245330505,
+      "width": 15.6
+    },
+    {
+      "id": "mass-867901715",
+      "kind": "records",
+      "name": "Ripple Records",
+      "x": 1040.575,
+      "z": -948.525,
+      "yaw": -2.4321825948126325,
+      "width": 8.827
+    },
+    {
+      "id": "mass-202652685",
+      "kind": "apparel",
+      "name": "Gridwear",
+      "x": 1157.39,
+      "z": -1051.185,
+      "yaw": -2.392035708881794,
+      "width": 15.124
+    },
+    {
+      "id": "mass-202652687",
+      "kind": "records",
+      "name": "Ripple Records",
+      "x": 1272.145,
+      "z": -1150.555,
+      "yaw": -2.405513438484097,
+      "width": 15.6
+    },
+    {
+      "id": "mass-339788102",
+      "kind": "market",
+      "name": "Circle Market",
+      "x": 547.815,
+      "z": -497.845,
+      "yaw": -2.3780710644241667,
+      "width": 15.6
+    },
+    {
+      "id": "mass-976401746",
+      "kind": "diner",
+      "name": "Pork Authority",
+      "x": 768.44,
+      "z": -706.655,
+      "yaw": -2.3774882322433135,
+      "width": 15.6
+    },
+    {
+      "id": "mass-339728280",
+      "kind": "diner",
+      "name": "Pork Authority",
+      "x": 360.535,
+      "z": -320.76,
+      "yaw": -2.383172690916423,
+      "width": 15.6
+    },
+    {
+      "id": "mass-339788137",
+      "kind": "records",
+      "name": "Ripple Records",
+      "x": 520.38,
+      "z": -471.705,
+      "yaw": -2.384373819064417,
+      "width": 15.6
+    },
+    {
+      "id": "mass-339788111",
+      "kind": "apparel",
+      "name": "Gridwear",
+      "x": 576.53,
+      "z": -524.625,
+      "yaw": -2.403139838453754,
+      "width": 15.6
+    },
+    {
+      "id": "mass-202655812",
+      "kind": "diner",
+      "name": "Pork Authority",
+      "x": 972.55,
+      "z": -890.425,
+      "yaw": -2.4160840992703125,
+      "width": 10.127
+    },
+    {
+      "id": "mass-339728335",
+      "kind": "apparel",
+      "name": "Gridwear",
+      "x": 415.755,
+      "z": -372.83,
+      "yaw": -2.4091777846446716,
+      "width": 15.6
+    },
+    {
+      "id": "mass-203439407",
+      "kind": "apparel",
+      "name": "Gridwear",
+      "x": 959.64,
+      "z": -910.8,
+      "yaw": 0.7178852667897916,
+      "width": 15.6
+    },
+    {
+      "id": "mass-202660516",
+      "kind": "market",
+      "name": "Circle Market",
+      "x": 847.255,
+      "z": -779.09,
+      "yaw": -2.4226702780600684,
+      "width": 15.6
+    },
+    {
+      "id": "mass-202633826",
+      "kind": "records",
+      "name": "Ripple Records",
+      "x": 901.235,
+      "z": -860.69,
+      "yaw": 0.6985075945506212,
+      "width": 15.6
+    },
+    {
+      "id": "mass-867183834",
+      "kind": "market",
+      "name": "Circle Market",
+      "x": 1269.78,
+      "z": -1181.26,
+      "yaw": 0.7090019059921787,
+      "width": 15.6
+    },
+    {
+      "id": "mass-202655484",
+      "kind": "diner",
+      "name": "Pork Authority",
+      "x": 1062.555,
+      "z": -967.43,
+      "yaw": -2.4310798878660576,
+      "width": 15.6
+    },
+    {
+      "id": "mass-339728324",
+      "kind": "market",
+      "name": "Circle Market",
+      "x": 404.965,
+      "z": -401.01,
+      "yaw": 0.7785213450773637,
+      "width": 15.6
+    },
+    {
+      "id": "mass-202660518",
+      "kind": "apparel",
+      "name": "Gridwear",
+      "x": 879.555,
+      "z": -807.225,
+      "yaw": -2.4090314319325574,
+      "width": 15.6
+    },
+    {
+      "id": "mass-867183824",
+      "kind": "diner",
+      "name": "Pork Authority",
+      "x": 997.435,
+      "z": -947.38,
+      "yaw": 0.7141242996336115,
+      "width": 14.133
+    },
+    {
+      "id": "fountain-1033964267",
+      "kind": "market",
+      "name": "Circle Market",
+      "x": 856.03,
+      "z": 926.135,
+      "yaw": -0.9420000403794667,
+      "width": 10.157
+    },
+    {
+      "id": "fountain-697482178",
+      "kind": "market",
+      "name": "Circle Market",
+      "x": 1550.795,
+      "z": 1972.675,
+      "yaw": 1.5779437034600756,
+      "width": 14.53
+    },
+    {
+      "id": "fountain-234921705",
+      "kind": "market",
+      "name": "Circle Market",
+      "x": 1570.82,
+      "z": 484.195,
+      "yaw": -1.6188628827657212,
+      "width": 9.962
+    },
+    {
+      "id": "fountain-896851012",
+      "kind": "diner",
+      "name": "Pork Authority",
+      "x": 1926.685,
+      "z": 1807.095,
+      "yaw": 3.134610610337074,
+      "width": 12.03
+    },
+    {
+      "id": "fountain-1035431620",
+      "kind": "diner",
+      "name": "Pork Authority",
+      "x": 1377.89,
+      "z": 1586.11,
+      "yaw": -0.8950687050691396,
+      "width": 11.803
+    },
+    {
+      "id": "fountain-235996828",
+      "kind": "records",
+      "name": "Ripple Records",
+      "x": 1644.065,
+      "z": 1785.81,
+      "yaw": -0.016883157189178533,
+      "width": 15.6
+    },
+    {
+      "id": "fountain-235996840",
+      "kind": "apparel",
+      "name": "Gridwear",
+      "x": 1713.32,
+      "z": 1808.9,
+      "yaw": -3.129419341901024,
+      "width": 15.6
+    },
+    {
+      "id": "fountain-1035431633",
+      "kind": "market",
+      "name": "Circle Market",
+      "x": 1449.505,
+      "z": 1675.735,
+      "yaw": -0.8961839027559653,
+      "width": 11.292
+    },
+    {
+      "id": "fountain-1036360644",
+      "kind": "apparel",
+      "name": "Gridwear",
+      "x": 1393.49,
+      "z": 1797.165,
+      "yaw": -0.022020807281066028,
+      "width": 15.6
+    },
+    {
+      "id": "fountain-1036360643",
+      "kind": "records",
+      "name": "Ripple Records",
+      "x": 1355.49,
+      "z": 1795.715,
+      "yaw": -0.024564023752070403,
+      "width": 15.6
+    },
+    {
+      "id": "fountain-236111883",
+      "kind": "market",
+      "name": "Circle Market",
+      "x": 1961.95,
+      "z": 1806.57,
+      "yaw": -3.1238861709312498,
+      "width": 15.6
+    },
+    {
+      "id": "fountain-1033966453",
+      "kind": "diner",
+      "name": "Pork Authority",
+      "x": 980.4,
+      "z": 1084.225,
+      "yaw": -0.8848370892673342,
+      "width": 8.328
+    },
+    {
+      "id": "fountain-1036358517",
+      "kind": "diner",
+      "name": "Pork Authority",
+      "x": 1442.72,
+      "z": 1704.895,
+      "yaw": 2.2866831453186416,
+      "width": 12.884
+    },
+    {
+      "id": "fountain-236097564",
+      "kind": "apparel",
+      "name": "Gridwear",
+      "x": 1577.95,
+      "z": 1677.495,
+      "yaw": -1.5707963267948966,
+      "width": 8.99
+    },
+    {
+      "id": "fountain-1035431606",
+      "kind": "apparel",
+      "name": "Gridwear",
+      "x": 1274.55,
+      "z": 1455.285,
+      "yaw": -0.8959247595312607,
+      "width": 15.6
+    },
+    {
+      "id": "fountain-235993754",
+      "kind": "records",
+      "name": "Ripple Records",
+      "x": 1572.35,
+      "z": 1564.205,
+      "yaw": -1.5707963267948966,
+      "width": 12.33
+    },
+    {
+      "id": "fountain-1033971219",
+      "kind": "records",
+      "name": "Ripple Records",
+      "x": 1043.02,
+      "z": 1163.715,
+      "yaw": -0.8565379386112467,
+      "width": 14.162
+    },
+    {
+      "id": "fountain-1262505295",
+      "kind": "records",
+      "name": "Ripple Records",
+      "x": 1364.005,
+      "z": 1607.065,
+      "yaw": 2.1944085575634045,
+      "width": 15.6
+    },
+    {
+      "id": "fountain-236120845",
+      "kind": "diner",
+      "name": "Pork Authority",
+      "x": 1552.84,
+      "z": 1847.54,
+      "yaw": 1.5733670152195371,
+      "width": 14.7
+    },
+    {
+      "id": "fountain-882622570",
+      "kind": "market",
+      "name": "Circle Market",
+      "x": 1738.145,
+      "z": 1782.78,
+      "yaw": 0.008370924108272995,
+      "width": 15.6
+    },
+    {
+      "id": "ripple-286016871",
+      "kind": "market",
+      "name": "Circle Market",
+      "x": 1338.175,
+      "z": -11364.7,
+      "yaw": 0.023958548422677004,
+      "width": 9.993
+    },
+    {
+      "id": "ripple-966612681",
+      "kind": "apparel",
+      "name": "Gridwear",
+      "x": 1403.655,
+      "z": -11069.775,
+      "yaw": -1.579408554055699,
+      "width": 9.59
+    },
+    {
+      "id": "ripple-286016853",
+      "kind": "diner",
+      "name": "Pork Authority",
+      "x": 1038.295,
+      "z": -11190.655,
+      "yaw": -1.5512566586936745,
+      "width": 15.6
+    },
+    {
+      "id": "ripple-280665336",
+      "kind": "records",
+      "name": "Ripple Records",
+      "x": 1282.5,
+      "z": -11283.765,
+      "yaw": 1.5173898687063176,
+      "width": 15.6
+    },
+    {
+      "id": "ripple-966612683",
+      "kind": "diner",
+      "name": "Pork Authority",
+      "x": 1402.46,
+      "z": -11044.375,
+      "yaw": -1.5559137047581193,
+      "width": 9.891
+    },
+    {
+      "id": "ripple-499201422",
+      "kind": "apparel",
+      "name": "Gridwear",
+      "x": 1307.61,
+      "z": -11456.445,
+      "yaw": -1.5309905244249205,
+      "width": 10.699
+    },
+    {
+      "id": "ripple-286016849",
+      "kind": "apparel",
+      "name": "Gridwear",
+      "x": 1113.455,
+      "z": -11253.31,
+      "yaw": 0.017815486869837124,
+      "width": 12.612
+    },
+    {
+      "id": "ripple-286016846",
+      "kind": "diner",
+      "name": "Pork Authority",
+      "x": 1283.895,
+      "z": -11331.52,
+      "yaw": 1.506058303924781,
+      "width": 12.588
+    },
+    {
+      "id": "ripple-286016854",
+      "kind": "market",
+      "name": "Circle Market",
+      "x": 1068.5,
+      "z": -11230.665,
+      "yaw": -3.1150700974237466,
+      "width": 15.6
+    },
+    {
+      "id": "ripple-286009626",
+      "kind": "records",
+      "name": "Ripple Records",
+      "x": 1138.365,
+      "z": -11253.755,
+      "yaw": 0.014008423169236667,
+      "width": 14.131
+    },
+    {
+      "id": "ripple-286016872",
+      "kind": "records",
+      "name": "Ripple Records",
+      "x": 1362.62,
+      "z": -11365.95,
+      "yaw": 0,
+      "width": 9.24
+    },
+    {
+      "id": "ripple-296899769",
+      "kind": "apparel",
+      "name": "Gridwear",
+      "x": 1414.995,
+      "z": -11262.32,
+      "yaw": 0.019799392566446104,
+      "width": 15.6
+    },
+    {
+      "id": "ripple-286016862",
+      "kind": "market",
+      "name": "Circle Market",
+      "x": 1329.26,
+      "z": -11234.105,
+      "yaw": 3.13842810719137,
+      "width": 8.62
+    },
+    {
+      "id": "ripple-499201449",
+      "kind": "diner",
+      "name": "Pork Authority",
+      "x": 1028.21,
+      "z": -11540.825,
+      "yaw": -1.5943866756598057,
+      "width": 13.554
+    },
+    {
+      "id": "ripple-286009623",
+      "kind": "diner",
+      "name": "Pork Authority",
+      "x": 1185.505,
+      "z": -11254.27,
+      "yaw": 0,
+      "width": 10.65
+    },
+    {
+      "id": "ripple-286016861",
+      "kind": "apparel",
+      "name": "Gridwear",
+      "x": 1293.775,
+      "z": -11207.68,
+      "yaw": -1.5781853548787943,
+      "width": 11.32
+    },
+    {
+      "id": "ripple-905659819",
+      "kind": "diner",
+      "name": "Pork Authority",
+      "x": 1384.55,
+      "z": -11221.81,
+      "yaw": 1.5873113416810665,
+      "width": 12.462
+    },
+    {
+      "id": "ripple-701959287",
+      "kind": "records",
+      "name": "Ripple Records",
+      "x": 1036.25,
+      "z": -11222.93,
+      "yaw": -1.5542003402490014,
+      "width": 13.602
+    },
+    {
+      "id": "speedway-611465076",
+      "kind": "diner",
+      "name": "Pork Authority",
+      "x": -7127.17,
+      "z": -2084.855,
+      "yaw": -3.1325019949247297,
+      "width": 15.6
+    },
+    {
+      "id": "speedway-584829980",
+      "kind": "records",
+      "name": "Ripple Records",
+      "x": -7110.92,
+      "z": -1426.545,
+      "yaw": 1.5910394036293771,
+      "width": 12.973
+    },
+    {
+      "id": "speedway-611986243",
+      "kind": "apparel",
+      "name": "Gridwear",
+      "x": -7116.59,
+      "z": -1924.215,
+      "yaw": 1.5707963267948966,
+      "width": 15.6
+    },
+    {
+      "id": "speedway-611986246",
+      "kind": "market",
+      "name": "Circle Market",
+      "x": -7115.655,
+      "z": -1879.13,
+      "yaw": 1.5827792242955832,
+      "width": 15.6
+    },
+    {
+      "id": "speedway-848673659",
+      "kind": "records",
+      "name": "Ripple Records",
+      "x": -7026.77,
+      "z": -2113.285,
+      "yaw": 2.6771598842831708,
+      "width": 15.6
+    },
+    {
+      "id": "speedway-611986254",
+      "kind": "diner",
+      "name": "Pork Authority",
+      "x": -7113.25,
+      "z": -1591.57,
+      "yaw": 1.6368106628251726,
+      "width": 15.6
+    },
+    {
+      "id": "speedway-589668069",
+      "kind": "market",
+      "name": "Circle Market",
+      "x": -7150.6,
+      "z": -2111.71,
+      "yaw": 0.02105716313251256,
+      "width": 15.6
+    },
+    {
+      "id": "speedway-589668070",
+      "kind": "apparel",
+      "name": "Gridwear",
+      "x": -7182.335,
+      "z": -2111.825,
+      "yaw": 0.02496196260019269,
+      "width": 15.6
+    },
+    {
+      "id": "speedway-611986253",
+      "kind": "apparel",
+      "name": "Gridwear",
+      "x": -7114.51,
+      "z": -1622.605,
+      "yaw": 1.5856771435391126,
+      "width": 15.6
+    },
+    {
+      "id": "speedway-611465077",
+      "kind": "records",
+      "name": "Ripple Records",
+      "x": -7117.05,
+      "z": -2002.43,
+      "yaw": 1.583070669425836,
+      "width": 15.6
+    },
+    {
+      "id": "center-201717552",
+      "kind": "diner",
+      "name": "Pork Authority",
+      "x": 192.73,
+      "z": -823.78,
+      "yaw": -1.5792707001978676,
+      "width": 13.301
+    },
+    {
+      "id": "center-339000062",
+      "kind": "apparel",
+      "name": "Gridwear",
+      "x": 297.135,
+      "z": -9.82,
+      "yaw": 1.5276634863101257,
+      "width": 11.431
+    },
+    {
+      "id": "center-340480847",
+      "kind": "diner",
+      "name": "Pork Authority",
+      "x": -30.29,
+      "z": 576.89,
+      "yaw": 1.536545766812059,
+      "width": 14.909
+    },
+    {
+      "id": "center-339728329",
+      "kind": "records",
+      "name": "Ripple Records",
+      "x": 335.94,
+      "z": -371.785,
+      "yaw": -1.6053705397382416,
+      "width": 8.976
+    },
+    {
+      "id": "center-345308850",
+      "kind": "market",
+      "name": "Circle Market",
+      "x": 270.695,
+      "z": -315.53,
+      "yaw": -0.02803599180938348,
+      "width": 14.836
+    },
+    {
+      "id": "center-867912766",
+      "kind": "apparel",
+      "name": "Gridwear",
+      "x": 332.085,
+      "z": -258.245,
+      "yaw": -1.5975106178391716,
+      "width": 11.494
+    },
+    {
+      "id": "center-340965632",
+      "kind": "market",
+      "name": "Circle Market",
+      "x": 138.025,
+      "z": 116.36,
+      "yaw": 1.5483748356495737,
+      "width": 11.183
+    },
+    {
+      "id": "center-340403998",
+      "kind": "diner",
+      "name": "Pork Authority",
+      "x": -22.04,
+      "z": 298.67,
+      "yaw": 1.5809870568103626,
+      "width": 14.841
+    },
+    {
+      "id": "center-341313472",
+      "kind": "market",
+      "name": "Circle Market",
+      "x": 2.04,
+      "z": 388.385,
+      "yaw": -1.58248031309761,
+      "width": 9.411
+    },
+    {
+      "id": "center-339621356",
+      "kind": "market",
+      "name": "Circle Market",
+      "x": 645,
+      "z": -149.895,
+      "yaw": -0.027079762340875786,
+      "width": 12.805
+    },
+    {
+      "id": "center-339728313",
+      "kind": "diner",
+      "name": "Pork Authority",
+      "x": 719.59,
+      "z": -302.115,
+      "yaw": -0.02714564816355399,
+      "width": 14.246
+    },
+    {
+      "id": "center-341041825",
+      "kind": "apparel",
+      "name": "Gridwear",
+      "x": 196.82,
+      "z": 312.815,
+      "yaw": -0.04157472498503622,
+      "width": 11.411
+    },
+    {
+      "id": "center-867912765",
+      "kind": "records",
+      "name": "Ripple Records",
+      "x": 331.31,
+      "z": -233.45,
+      "yaw": -1.6049077191888865,
+      "width": 12.628
+    },
+    {
+      "id": "center-340008411",
+      "kind": "records",
+      "name": "Ripple Records",
+      "x": -119.765,
+      "z": -172.28,
+      "yaw": -0.045039941847715634,
+      "width": 9.801
+    },
+    {
+      "id": "center-340965634",
+      "kind": "apparel",
+      "name": "Gridwear",
+      "x": 166.325,
+      "z": 94.605,
+      "yaw": -1.6002738852931226,
+      "width": 11.015
+    },
+    {
+      "id": "center-339454924",
+      "kind": "records",
+      "name": "Ripple Records",
+      "x": 899.53,
+      "z": -114.85,
+      "yaw": 3.1069324758753085,
+      "width": 13.569
+    },
+    {
+      "id": "center-339728337",
+      "kind": "records",
+      "name": "Ripple Records",
+      "x": 498.225,
+      "z": -309.12,
+      "yaw": -0.036423238959235285,
+      "width": 15.6
+    },
+    {
+      "id": "center-339773761",
+      "kind": "diner",
+      "name": "Pork Authority",
+      "x": 310.875,
+      "z": -483.915,
+      "yaw": 1.5566061724107199,
+      "width": 9.711
+    },
+    {
+      "id": "center-339000052",
+      "kind": "diner",
+      "name": "Pork Authority",
+      "x": 245.18,
+      "z": -133.79,
+      "yaw": 3.1179749985848417,
+      "width": 11.844
+    },
+    {
+      "id": "center-339728278",
+      "kind": "apparel",
+      "name": "Gridwear",
+      "x": 182.145,
+      "z": -437.92,
+      "yaw": -1.5970051579317721,
+      "width": 14.785
+    },
+    {
+      "id": "center-1033764098",
+      "kind": "apparel",
+      "name": "Gridwear",
+      "x": 842.13,
+      "z": -299.23,
+      "yaw": -0.020199272581066588,
+      "width": 9.042
+    },
+    {
+      "id": "center-339000061",
+      "kind": "market",
+      "name": "Circle Market",
+      "x": 301.025,
+      "z": -124.485,
+      "yaw": 1.547573885728326,
+      "width": 15.074
+    },
+    {
+      "id": "center-340141127",
+      "kind": "records",
+      "name": "Ripple Records",
+      "x": 2.565,
+      "z": -532.69,
+      "yaw": 1.5550790582740788,
+      "width": 12.502
+    },
+    {
+      "id": "center-339621365",
+      "kind": "market",
+      "name": "Circle Market",
+      "x": 916.24,
+      "z": -271.085,
+      "yaw": 3.104311548198654,
+      "width": 9.067
+    },
+    {
+      "id": "center-848507130",
+      "kind": "diner",
+      "name": "Pork Authority",
+      "x": 829.505,
+      "z": 38.305,
+      "yaw": 3.105651909718726,
+      "width": 15.6
+    },
+    {
+      "id": "center-199964452",
+      "kind": "diner",
+      "name": "Pork Authority",
+      "x": -477.285,
+      "z": -310.635,
+      "yaw": 3.107338144861671,
+      "width": 8.776
+    },
+    {
+      "id": "center-339621368",
+      "kind": "apparel",
+      "name": "Gridwear",
+      "x": 753.25,
+      "z": -147.205,
+      "yaw": -0.03104198992706152,
+      "width": 14.928
+    },
+    {
+      "id": "center-339570766",
+      "kind": "diner",
+      "name": "Pork Authority",
+      "x": 405.04,
+      "z": -155.805,
+      "yaw": -0.03071659287454964,
+      "width": 9.885
+    },
+    {
+      "id": "center-339728282",
+      "kind": "records",
+      "name": "Ripple Records",
+      "x": 762.225,
+      "z": -300.635,
+      "yaw": -0.04924473316766056,
+      "width": 15.6
+    },
+    {
+      "id": "center-340480843",
+      "kind": "records",
+      "name": "Ripple Records",
+      "x": -31.29,
+      "z": 606.18,
+      "yaw": 1.5367780417417662,
+      "width": 15.6
+    },
+    {
+      "id": "center-339621376",
+      "kind": "diner",
+      "name": "Pork Authority",
+      "x": 881.855,
+      "z": -273.52,
+      "yaw": 3.1031236685942143,
+      "width": 13.701
+    },
+    {
+      "id": "center-341041845",
+      "kind": "records",
+      "name": "Ripple Records",
+      "x": 160.59,
+      "z": 298.16,
+      "yaw": -1.598923954827669,
+      "width": 15.6
+    }
+  ],
+  "attribution": "© OpenStreetMap contributors",
+  "license": "ODbL-1.0",
+  "snapshot": "2026-12-12T01:03:03Z",
+  "sourceSHA256": "441d22e582298490d4156560e0b915a4ca779300f7b25b6c38cadbc0045fc478"
+}
