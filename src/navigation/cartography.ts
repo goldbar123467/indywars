@@ -4,7 +4,8 @@ import { at, names, type Place } from '../gameplay/locations'
 import type { Road } from '../world/assets'
 import type { Point } from '../world/graph'
 import { atlas } from './basemap'
-import { drawSymbols, mapPalette, visiblePlaces, type MapView } from './symbols'
+import { visibleMarkers, type Marker } from './guide'
+import { drawSymbols, mapPalette, type MapView } from './symbols'
 
 export { mapBounds } from './basemap'
 export { destinations, visiblePlaces, mapPalette, type MapView } from './symbols'
@@ -39,8 +40,11 @@ function labels(
   const project = (p: Point) => ({ x: (p.x - view.x) * scale, y: (p.z - view.z) * scale })
   const occupied: Box[] = [{ ...project(game.pose), w: 20, h: 20 }]
   if (game.destination) occupied.push({ ...project(game.destination), w: 13, h: 13 })
-  const places = visiblePlaces(view)
-  for (const place of places) occupied.push({ ...project(at(place)), w: 9, h: 9 })
+  const markers = visibleMarkers(view, game.shops)
+  for (const m of markers) {
+    const r = m.type === 'shop' ? 12 : 9
+    occupied.push({ ...project(m), w: r, h: r })
+  }
   const palette = mapPalette(settings)
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
@@ -75,13 +79,23 @@ function labels(
     return true
   }
 
-  if (selected) {
-    const { x, y } = project(at(selected))
-    ctx.font = '600 16px Barlow, sans-serif'
-    if (!label(names[selected], x, y - 32, 16, palette.route)) {
-      label(names[selected], x, y + 34, 16, palette.route)
+  function caption(m: Marker, active = false) {
+    const { x, y } = project(m)
+    const size = active ? 16 : 14
+    const color = active ? palette.route : m.type === 'shop' ? palette.shop : palette.poi
+    ctx.font = '600 ' + size + 'px Barlow, sans-serif'
+    // Put opposing storefront names behind the facade, leaving the road and
+    // GPS line clear between them. Door yaw points out towards the street.
+    if (m.type === 'shop') {
+      const side = Math.sin(m.yaw) > 0 ? -1 : 1
+      const dx = side * (ctx.measureText(m.name).width / 2 + (active ? 28 : 21))
+      if (label(m.name, x + dx, y, size, color)) return
     }
+    const dy = active ? -32 : m.type === 'shop' ? 26 : 21
+    if (!label(m.name, x, y + dy, size, color)) label(m.name, x, y - dy, size, color)
   }
+  const chosen = selected && markers.find((m) => m.id === selected)
+  if (chosen) caption(chosen, true)
   if (scale < 1.5) {
     const size = scale < 0.13 ? 16 : 21
     ctx.font = 'italic 800 ' + size + 'px "Barlow Condensed", sans-serif'
@@ -94,12 +108,10 @@ function labels(
     }
     ctx.letterSpacing = '0px'
   }
-  if (scale < 0.13) return
-  ctx.font = '600 14px Barlow, sans-serif'
-  for (const place of places) {
-    if (place === selected || (scale < 1.5 && districtNames[place] === names[place])) continue
-    const { x, y } = project(at(place))
-    if (!label(names[place], x, y + 21, 14, palette.poi)) label(names[place], x, y - 21, 14, palette.poi)
+  for (const m of markers) {
+    if (m.id === selected) continue
+    if (m.type === 'place' && (scale < 0.13 || (scale < 1.5 && districtNames[m.id] === m.name))) continue
+    caption(m)
   }
   if (scale < 0.24) return
   // Place street labels along actual visible segments, longest classes first.

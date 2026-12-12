@@ -63,16 +63,15 @@ export function drawRadar(canvas: HTMLCanvasElement, game: Game, settings: Setti
   ctx.stroke()
   ctx.restore()
 
-  drawSymbols(ctx, game, settings, { x: pose.x, z: pose.z, scale }, true)
+  // Reserve the compass marker's footprint before drawing nearby shops.
   // Move the N inward when a distant GPS pin occupies the same bearing.
+  const northward = destination ? (pose.z - destination.z) * scale : 0
   const nearPin =
-    destination &&
-    destination.z < pose.z &&
-    (pose.z - destination.z) * scale > 63 &&
-    Math.abs(destination.x - pose.x) < (pose.z - destination.z) * 0.24
-  const r = nearPin ? 53 : 86
+    destination && northward > 65 && Math.abs(destination.x - pose.x) * scale < northward * 0.26
+  const r = nearPin ? Math.min(62, northward - 22) : 86
   const x = Math.sin(yaw) * r,
     y = -Math.cos(yaw) * r
+  drawSymbols(ctx, game, settings, { x: pose.x, z: pose.z, scale }, true, { x, y })
   ctx.fillStyle = '#081729'
   ctx.beginPath()
   ctx.arc(x, y, 10, 0, 2 * Math.PI)

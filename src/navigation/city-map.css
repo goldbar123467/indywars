@@ -107,6 +107,7 @@
   top: var(--cm-edge);
   left: var(--cm-edge);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   width: 270px;
   padding: 19px;
@@ -175,6 +176,47 @@
 .cc-map-actions button {
   flex: 1;
   padding-inline: 4px;
+}
+
+.cc-map-shops {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  border-top: 1px solid var(--cm-line);
+  padding-top: 9px;
+}
+
+.cc-map-shops .cc-map-label {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cc-map-shops svg {
+  width: 16px;
+  height: 16px;
+}
+
+.cc-map-shops button {
+  padding: 5px;
+  min-height: 32px;
+  font-size: 14px;
+}
+
+.cc-map-shops button[aria-pressed='true'] {
+  box-shadow: inset 3px 0 var(--cm-orange);
+  border-color: var(--cm-orange);
+}
+
+.cc-map-shops button:last-child:nth-child(even) {
+  grid-column: 1 / -1;
+}
+
+.cc-map-status kbd {
+  display: inline-block;
+  padding: 2px 5px;
+  font-size: 13px;
 }
 
 .cc-map-note,

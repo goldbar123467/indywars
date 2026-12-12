@@ -1,9 +1,18 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks'
 import type { Settings } from '../core/save'
 import type { Game } from '../gameplay/game'
-import { at, district, names, type Place } from '../gameplay/locations'
 import { dist, type Point } from '../world/graph'
-import { destinations, drawMap, mapBounds, mapPalette, visiblePlaces, type MapView } from './cartography'
+import { drawMap, mapBounds, mapPalette, type MapView } from './cartography'
+import {
+  destinationGroups,
+  directory,
+  markerAt,
+  nearbyName,
+  nearestShops,
+  travel,
+  type Marker,
+} from './guide'
+import { shopPath } from './symbols'
 import './city-map.css'
 
 type MapProps = { game: Game; settings: Settings; close: () => void }
@@ -12,7 +21,14 @@ type Size = { width: number; height: number }
 const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(n, max))
 const mile = 1609.344
 const foot = mile / 5280
-const placeList = [...destinations].sort((a, b) => names[a].localeCompare(names[b]))
+const kinds: Record<string, string> = {
+  apparel: 'Apparel',
+  diner: 'Diner',
+  records: 'Records',
+  market: 'Market',
+  bank: 'Bank',
+  atm: 'ATM',
+}
 
 function distance(m: number, imperial: boolean) {
   if (imperial) return m < mile / 10 ? Math.round(m / foot) + ' ft' : (m / mile).toFixed(1) + ' mi'
@@ -37,20 +53,8 @@ function fit(bounds: Bounds, size: Size): MapView {
   return { x: (left + right) / 2 - (inset - 90) / (2 * scale), z: (top + bottom) / 2, scale }
 }
 
-function nearestPlace(view: MapView, point: Point) {
-  let hit: Place | null = null
-  let radius = 12 / view.scale
-  for (const place of visiblePlaces(view)) {
-    const d = dist(point, at(place))
-    if (d < radius) {
-      radius = d
-      hit = place
-    }
-  }
-  return hit
-}
-
 const icons = {
+  shop: shopPath,
   player: 'M12 2 22 22 12 17 2 22Z',
   route: 'M12 1 23 12 12 23 1 12Zm0 8a3 3 0 1 0 0 6 3 3 0 0 0 0-6',
   poi: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18m0 5a4 4 0 1 1 0 8 4 4 0 0 1 0-8',
@@ -68,6 +72,7 @@ const legend = [
   ['player', 'You', 'player'],
   ['route', 'GPS', 'route'],
   ['poi', 'Place', 'poi'],
+  ['shop', 'Shop', 'shop'],
   ['patrol', 'Patrol', 'patrol'],
   ['gold', 'Collectible', 'gold'],
   ['ramp', 'Jump', 'gold'],
@@ -92,6 +97,7 @@ export function CityMap({ game, settings, close }: MapProps) {
   const pointers = useRef(new Map<number, Point>())
   const click = useRef<Point | null>(null)
   const bounds = useMemo(() => mapBounds(game.map), [game.map])
+  const markers = directory(game.shops)
   const [size, setSize] = useState({ width: window.innerWidth, height: window.innerHeight })
   const overview = fit(bounds, size)
   const localScale = clamp(size.height / 2200, 0.2, 0.75)
@@ -99,10 +105,19 @@ export function CityMap({ game, settings, close }: MapProps) {
     x: game.pose.x,
     z: game.pose.z,
     scale: localScale,
-    selected: destinations.find((p) => game.waypoint && dist(at(p), game.waypoint) < 0.1),
+    selected: markers.find((p) => game.waypoint && dist(p, game.waypoint) < 0.1)?.id,
   }))
-  const { selected, scale } = view
+  const { scale } = view
+  const selected = markers.find((p) => p.id === view.selected)
   const { pose, heat, waypoint, path, mission, destination } = game
+  const options = useMemo(
+    () => destinationGroups(markers, pose, selected),
+    [markers, pose.x, pose.z, selected],
+  )
+  const closest = useMemo(() => nearestShops(markers, pose), [markers, pose.x, pose.z])
+  const interact = game.input.connected
+    ? 'X'
+    : (settings.remap.KeyE || 'KeyE').replace(/^(Key|Digit|Arrow)/, '')
   const palette = mapPalette(settings)
   const bar = ruler(scale, settings.imperial)
   const routed = destination && path.length > 1 && dist(path[path.length - 1], destination) < 2
@@ -139,6 +154,7 @@ export function CityMap({ game, settings, close }: MapProps) {
     size,
     loaded,
     game,
+    markers,
     path,
     path.length,
     waypoint?.x,
@@ -181,9 +197,9 @@ export function CityMap({ game, settings, close }: MapProps) {
     const next = offset(e)
     if (!prev) {
       if (e.pointerType !== 'mouse') return
-      const place = nearestPlace(view, toWorld(next))
+      const place = markerAt(view, game.shops, toWorld(next))
       const el = canvas.current!
-      const title = place ? names[place] : ''
+      const title = place?.name ?? ''
       if (title !== el.title) el.title = title
       return
     }
@@ -200,17 +216,21 @@ export function CityMap({ game, settings, close }: MapProps) {
   function cancelPointer(e: PointerEvent) {
     if (pointers.current.delete(e.pointerId)) click.current = null
   }
-  function setPin(pin: Point | null, place: Place | null) {
-    game.waypoint = pin
-    setView((old) => ({ ...old, selected: place }))
+  function setPin(pin: Point | Marker | null, center = false) {
+    game.waypoint = pin && { x: pin.x, z: pin.z }
+    const marker = pin && 'type' in pin ? pin : undefined
+    if (center && marker) {
+      const scale = marker.type === 'shop' ? 2.5 : localScale
+      setView({ x: marker.x, z: marker.z, selected: marker.id, scale })
+      canvas.current?.focus({ preventScroll: true })
+    } else setView((old) => ({ ...old, selected: marker?.id }))
   }
   function pinAt(p: Point) {
     if (p.x < bounds.left || p.x > bounds.right || p.z < bounds.top || p.z > bounds.bottom) return
-    const place = nearestPlace(view, p)
-    setPin(place ? at(place) : p, place)
+    setPin(markerAt(view, game.shops, p) ?? p)
   }
   function recenter() {
-    setView({ x: pose.x, z: pose.z, scale: localScale, selected })
+    setView({ x: pose.x, z: pose.z, scale: localScale, selected: view.selected })
   }
   function fitRoute() {
     if (!destination) return
@@ -221,7 +241,7 @@ export function CityMap({ game, settings, close }: MapProps) {
       b.top = Math.min(b.top, p.z)
       b.bottom = Math.max(b.bottom, p.z)
     }
-    setView({ ...fit(b, size), selected })
+    setView({ ...fit(b, size), selected: view.selected })
   }
 
   return (
@@ -277,7 +297,7 @@ export function CityMap({ game, settings, close }: MapProps) {
               pinAt({ x: view.x, z: view.z })
               break
             case 'Delete':
-              setPin(null, null)
+              setPin(null)
               break
             default:
               return
@@ -319,42 +339,52 @@ export function CityMap({ game, settings, close }: MapProps) {
         </div>
         <select
           aria-label="Find a destination"
-          value={selected ?? ''}
+          value={selected?.id ?? ''}
           onChange={(e) => {
-            const place = e.currentTarget.value as Place
-            if (!place) return
-            const p = at(place)
-            game.waypoint = p
-            setView({ ...p, scale: localScale, selected: place })
-            canvas.current?.focus({ preventScroll: true })
+            const marker = markers.find((m) => m.id === e.currentTarget.value)
+            if (marker) setPin(marker, true)
           }}
         >
           <option value="" disabled>
             Choose a destination
           </option>
-          {placeList.map((p) => (
-            <option key={p} value={p}>
-              {names[p]}
-            </option>
-          ))}
+          {options.map(
+            ({ label, items }) =>
+              items.length > 0 && (
+                <optgroup key={label} label={label}>
+                  {items.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name}
+                      {p.type === 'shop' && ' · ' + distance(dist(pose, p), settings.imperial)}
+                    </option>
+                  ))}
+                </optgroup>
+              ),
+          )}
         </select>
         <div class="cc-map-status" role="status">
           {destination ? (
             <>
               <span class="cc-map-label" style={{ color: palette.route }}>
-                {routed ? 'GPS route' : 'Direct distance'} ·{' '}
+                {routed ? (game.driving ? 'GPS route' : 'Walking route') : 'Direct distance'} ·{' '}
                 {distance(routed ? length : dist(pose, destination), settings.imperial)}
               </span>
               <span>
                 {mission && (!waypoint || deferred)
                   ? mission.job.name
                   : selected
-                    ? names[selected]
+                    ? selected.name
                     : 'Custom waypoint'}
               </span>
             </>
           ) : (
-            <span>Near {district(pose)}</span>
+            <span>Near {nearbyName(pose)}</span>
+          )}
+          {selected?.type === 'shop' && !deferred && !locked && (
+            <span class="cc-map-note">
+              Approach on foot · <kbd>{interact}</kbd> to{' '}
+              {kinds[selected.kind] === 'ATM' ? 'use' : 'enter'}
+            </span>
           )}
           {deferred && <span class="cc-map-note">Pin saved · Job takes priority</span>}
           {heat.level > 0 && (
@@ -366,7 +396,7 @@ export function CityMap({ game, settings, close }: MapProps) {
         {(destination || waypoint) && (
           <div class="cc-map-actions">
             {destination && <button onClick={fitRoute}>Show route</button>}
-            {waypoint && <button onClick={() => setPin(null, null)}>Clear pin</button>}
+            {waypoint && <button onClick={() => setPin(null)}>Clear pin</button>}
           </div>
         )}
         {selected &&
@@ -378,14 +408,29 @@ export function CityMap({ game, settings, close }: MapProps) {
             <button
               class="cc-map-travel"
               onClick={() => {
-                if (game.mission || game.heat.level) return
-                game.travel(selected)
-                close()
+                if (travel(game, selected)) close()
               }}
             >
               Fast travel
             </button>
           ))}
+        {closest.length > 0 && (
+          <div class="cc-map-shops" role="group" aria-label="Nearest shops">
+            <span class="cc-map-label" style={{ color: palette.shop }}>
+              <Icon name="shop" color={palette.shop} /> Nearest shops
+            </span>
+            {closest.map((shop) => (
+              <button
+                key={shop.id}
+                aria-pressed={selected?.id === shop.id}
+                title={shop.name + ' · ' + distance(dist(pose, shop), settings.imperial)}
+                onClick={() => setPin(shop, true)}
+              >
+                {kinds[shop.kind] ?? shop.name}
+              </button>
+            ))}
+          </div>
+        )}
         <span class="cc-map-help">Click to pin · Drag to pan · Scroll to zoom</span>
       </div>
 
@@ -405,7 +450,7 @@ export function CityMap({ game, settings, close }: MapProps) {
         <button
           title="Show county"
           aria-label="Show county"
-          onClick={() => setView({ ...overview, selected })}
+          onClick={() => setView({ ...overview, selected: view.selected })}
         >
           <Icon name="fit" />
         </button>
