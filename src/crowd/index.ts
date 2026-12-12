@@ -2,6 +2,7 @@ import type { Game } from '../gameplay/game'
 import type { Place } from '../gameplay/locations'
 import { angle, dist, towards, type Point } from '../world/graph'
 import { Encounters } from './encounters'
+import { StreetSpace } from './clearance'
 import { localName, reactionLine, talkLine } from './locals'
 import { dress, neighborhood } from './neighborhood'
 import { Reactions } from './reactions'
@@ -31,6 +32,10 @@ export class Crowd {
 
   constructor(private readonly game: Game) {
     this.reactions = new Reactions(game)
+    game.pop.space = new StreetSpace(game.map)
+    game.pop.shops = () => game.shops
+    // Match the camera controls without making simulation depend on Three.
+    game.pop.heading = () => (game.driving ? game.car.pose.yaw + game.input.orbit : game.walker.heading)
   }
 
   reset(): void {

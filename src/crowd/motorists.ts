@@ -253,5 +253,24 @@ export function drive(pop: Population, v: Driver, hero: Car, center: Pose): void
   const lateral = Math.sign(side) * Math.min(Math.abs(side), 2.25 * STEP, step * 0.45)
   const heading = target.yaw - Math.atan2(lateral, Math.max(step, 0.01))
   const yaw = p.yaw + wrap(heading - p.yaw) * Math.min(0.08, step * 0.27)
-  v.p = { x: p.x - forward * sin + lateral * cos, z: p.z - forward * cos - lateral * sin, yaw }
+  const nextPose = {
+    x: p.x - forward * sin + lateral * cos,
+    z: p.z - forward * cos - lateral * sin,
+    yaw,
+  }
+  // The front of a turning vehicle can swing into the parked title car
+  // between IDM updates. Keep a staging gap even without Rapier contacts.
+  if (pop.empty && Math.abs(hero.speed) < 0.15 && dist(nextPose, hero.pose) < 11) {
+    const gap = bounds(pop, v.kind)[2] + bounds(pop, hero.model)[2] + 0.85
+    const d = dist(nextPose, hero.pose)
+    if (d < dist(p, hero.pose)) {
+      v.speed = Math.min(v.speed, Math.sqrt(13 * Math.max(0, d - gap)))
+      if (d < gap) {
+        v.s -= step
+        v.choice = 0
+        return
+      }
+    }
+  }
+  v.p = nextPose
 }

@@ -1,13 +1,18 @@
 import R from '@dimforge/rapier3d-compat'
 import { Components, EventsBus } from '../core/events'
 import { Heat } from '../gameplay/heat'
-import { mixPose, wrap, type Pose } from '../gameplay/drive'
+import { wrap, type Pose } from '../gameplay/drive'
+import { clearGround, vehicleCovers, type StreetSpace } from '../crowd/clearance'
+import { fillSidewalks } from '../crowd/footfall'
+import { drive } from '../crowd/motorists'
+import { walk } from '../crowd/walking'
+import { views } from '../debug/bookmarks'
 import { at } from '../gameplay/locations'
 import { box, STEP, type Model, type Car } from '../physics/car'
 import type { Manifest } from './assets'
 import { Network, along, dist, rng, angle, shift, type Node, type Point, type Edge } from './graph'
 import tuning from '../gameplay/vehicles.json'
-type Driver = {
+export type Driver = {
   p: Pose
   prev: Pose
   edge: Edge
@@ -38,6 +43,10 @@ type Ped = {
   speed: number
   cross: number
   offset: number
+  circuit?: Point[]
+  stopAt?: number
+  slot?: number
+  pace?: number
 }
 const roster: Model[] = [
   'sedan',
@@ -88,6 +97,13 @@ export class Population {
   radius = 235
   night = false
   empty = false
+  space?: StreetSpace
+  heading?: () => number
+  shops?: () => readonly (Point & { yaw?: number })[]
+  private heroModel: Model = 'coupe'
+  private get capacity() {
+    return Math.min(this.radius <= 145 ? 28 : 80, this.pedLimit)
+  }
   constructor(
     readonly net: Network,
     readonly world: R.World,
@@ -105,6 +121,7 @@ export class Population {
     this.reservations.clear()
     this.blocked = this.heli = null
     this.blockadeTimer = 0
+    this.civilianDelay = this.siren = 0
     this.tickNo = 0
   }
   driver(p: Pose, kind: Model, park: boolean, edge?: Edge, s?: number, police = false) {
@@ -154,101 +171,222 @@ export class Population {
       cross: 0,
       offset: this.random(),
     }
-    this.people.add(v)
+    // A driver stepping out after a car swap can arrive between spawn ticks.
+    if (this.capacity > 0 && this.people.rows.size >= this.capacity) {
+      let farthest = -1,
+        remove = 0
+      for (const [id, other] of this.people.rows) {
+        const d = dist(other.p, p)
+        if (d > farthest) {
+          farthest = d
+          remove = id
+        }
+      }
+      this.people.remove(remove)
+    }
+    if (this.capacity > 0) this.people.add(v)
     return v
   }
-  spawn(center: Pose, hero: Pose) {
-    const near = this.net.near(center, this.radius)
-    if (!near.length) return
-    const { random } = this,
-      desired = this.heat.level ? this.heat.level + 1 : 0
+  canStand(p: Pose, hero: Pose) {
+    if (vehicleCovers(p, hero, this.heroModel, this.manifest, 1.1)) return false
+    for (const v of this.cars) if (vehicleCovers(p, v.p, v.kind, this.manifest, 0.8)) return false
+    return clearGround(this.world, this.space, p)
+  }
+  // Pedestrian desire lines between the four Meridian shop doors and Court Street.
+  private promenade(limit: number, hero: Pose, center: Pose) {
+    const rows: [number, number, number, string][] = [
+      [5.55, 121, 1, 'walk'],
+      [6.58, 121.7, 2, 'walk'],
+      [7.42, 116, -3, 'walk'],
+      [-11.3, 117, -5, 'walk'],
+      [-12.6, 119, -1, 'walk'],
+      [-10.85, 110, 4, 'walk'],
+      [4.95, 111, 6, 'walk'],
+      [7.92, 123.45, 5, 'phone'],
+      [-14, 120, 3, 'wave'],
+      [6.6, 98, -1, 'walk'],
+      [7.75, 95, 4, 'talk'],
+      [7.92, 93.7, -6, 'talk'],
+      [-10, 94, 3, 'walk'],
+      [-11, 87, -6, 'walk'],
+      [-12.4, 87, -4, 'walk'],
+      [-12.65, 132, 6, 'walk'],
+      [6.85, 134, -5, 'walk'],
+      [6.35, 82, 2, 'walk'],
+      [-9, 104, 4, 'walk'],
+      [-9.5, 105, 6, 'walk'],
+      [5.6, 76, 1, 'walk'],
+    ]
+    const existing = new Set(Array.from(this.people, (n) => n.slot))
+    const retire = [...this.people.rows]
+      .filter(([, n]) => !n.circuit && dist(n.p, center) > 55)
+      .sort((a, b) => dist(a[1].p, center) - dist(b[1].p, center))
+    for (const [slot, [x, z, variant, state]] of rows.entries()) {
+      if (slot >= limit || existing.has(slot)) continue
+      const right = x > 0,
+        sign = variant > 0 ? 1 : -1
+      const points =
+        z === 104 || z === 105
+          ? [
+              { x: 6, z: z + 0.4 },
+              { x: 7, z: 123 },
+              { x: 6, z: z + 0.4 },
+              { x: -11.6, z: z - 0.15 },
+              { x: -11.55, z: 136 },
+              { x: -11.6, z: z - 0.15 },
+            ]
+          : [
+              { x: x + 1.4, z: 75 + (Math.abs(x) % 3) },
+              { x: x + (right ? 1.2 : -0.7), z: 76 },
+              { x: x + (right ? 0.55 : -0.4), z: 139 },
+              { x: x - 0.44, z: 139 },
+            ]
+      if (sign < 0) points.reverse()
+      const pos = { x, z, yaw: angle({ x, z }, points[0]) }
+      if ((this.tickNo && dist(pos, center) < 24) || !this.canStand(pos, hero)) continue
+      if ([...this.people].some((n) => dist(pos, n.p) < 0.9)) continue
+      if (this.people.rows.size >= limit) {
+        const old = retire.pop()
+        if (!old) return
+        this.people.remove(old[0])
+      }
+      const ped = this.person(pos)
+      ped.slot = slot
+      ped.circuit = points
+      ped.skin = 'npc' + Math.abs(variant)
+      ped.state = state
+      ped.speed = variant === 1 || variant === 2 ? 1.28 : 1.2 + this.random() * 0.55
+      ped.timer = state === 'walk' ? 12 : 6
+    }
+  }
+  private available(p: Pose, hero: Pose, gap: number) {
+    if (dist(p, hero) < 10 || this.space?.blocked(p)) return false
+    if (Math.abs(p.x) < 6 && p.z > 52 && p.z < 135) return false
+    for (const v of this.cars) if (dist(v.p, p) < gap) return false
+    for (const n of this.people) if (dist(n.p, p) < 5.8) return false
+    return this.visible(shift(p, -2.6), shift(p, 2.6))
+  }
+  private dispatch(center: Pose, hero: Pose, near: Edge[], cops: number) {
+    const station = at('police')
+    // Pick an inbound approach from the station side. Do not stack successive
+    // units on the same graph vertex or materialize them at the player's feet.
+    let best = Infinity,
+      unit: { edge: Edge; s: number; p: Pose } | undefined
+    const bearing = angle(center, station)
+    for (const edge of near) {
+      if (edge.length < 10 || edge.road.width < 7 || !edge.b.out.length || edge.road.class === 'raceway')
+        continue
+      const s = edge.length * 0.5
+      const p = along(edge, s, 0)
+      const d = dist(center, p)
+      if (d < 54 || d > Math.min(145, this.radius)) continue
+      const approach = Math.cos(p.yaw - angle(p, center))
+      const score =
+        Math.abs(d - 88) -
+        36 * approach -
+        18 * Math.cos(bearing - angle(center, p)) +
+        Math.min(50, dist(p, station)) +
+        this.random() * 12
+      if (score < best && this.available(p, hero, 16)) {
+        best = score
+        unit = { edge, s, p }
+      }
+    }
+    if (!unit) return
+    const { p, edge, s } = unit
+    this.driver(p, this.heat.level === 5 && cops % 2 ? 'suv' : 'ccpd', false, edge, s, true)
+  }
+  private traffic(center: Pose, hero: Pose, near: Edge[]) {
+    const desired = this.heat.level ? this.heat.level + 1 : 0
+    const movingLimit = Math.max(0, Math.min(this.carLimit, this.radius <= 145 ? 14 : 40) - desired)
+    const parkLimit = Math.round(movingLimit * 0.25)
     let cops = 0,
       moving = 0,
       parked = 0
     for (const [id, v] of this.cars.rows) {
-      if (
-        dist(center, v.p) > this.radius * 1.42 ||
-        v.stuck > 23 ||
-        (v.police && cops >= desired) ||
-        (!v.park && moving >= this.carLimit && !v.police) ||
-        (v.park && parked >= this.carLimit * 0.6)
-      ) {
+      const surplus = v.police ? cops >= desired : v.park ? parked >= parkLimit : moving >= movingLimit
+      if (dist(center, v.p) > this.radius * 1.32 || v.stuck > 23 || surplus) {
         if (v.body) this.world.removeRigidBody(v.body)
         this.cars.remove(id)
-        continue
-      }
-      if (v.police) cops++
-      if (v.park) parked++
+      } else if (v.police) cops++
+      else if (v.park) parked++
       else moving++
     }
-    if (cops < desired) {
-      const entry = this.net.closest(at('police')).p
-      let p = entry
-      if (dist(p, center) > 145) {
-        const path = this.net.route(center, entry)
-        p = this.net.closest(path.find((o) => dist(o, center) > 74) ?? shift(center, -75)).p
-      }
-      if (dist(p, center) > 20 && dist(p, center) < this.radius)
-        this.driver(
-          p,
-          this.heat.level === 5 && cops % 2 ? 'suv' : 'ccpd',
-          false,
-          undefined,
-          undefined,
-          true,
-        )
-    }
-    const maxPed = Math.round(
-      this.pedLimit * (this.night ? 0.54 : 1) * (Math.hypot(center.x, center.z) > 2250 ? 0.6 : 1),
+    for (const [node, until] of this.reservations) if (until <= this.time) this.reservations.delete(node)
+    if (cops < desired) this.dispatch(center, hero, near, cops)
+    if (!near.length || (moving >= movingLimit && parked >= parkLimit)) return
+    const roads = near.filter(
+      (e) =>
+        e.length > 11 &&
+        e.road.width >= 7 &&
+        e.b.out.length &&
+        e.road.class !== 'raceway' &&
+        e.road.class !== 'busway' &&
+        e.road.class !== 'service' &&
+        dist(e.a, center) < this.radius + e.length,
     )
-    for (const [id, v] of this.people.rows)
-      if (dist(v.p, center) > 157 || this.people.rows.size > maxPed) this.people.remove(id)
-    const local = near.filter(
-      (e) => e.length > 6 && dist(e.a, center) < 112 && !e.road.class?.includes('motorway'),
-    )
-    for (let i = 0; i < 145 && local.length && this.people.rows.size < maxPed; i++) {
-      const e = this.pick(local),
-        s = random() * e.length,
-        side = random() > 0.5 ? 1 : -1,
-        p = along(e, s, 0, side)
-      if (dist(p, center) < (this.tickNo < 3 ? 7 : 28)) continue
-      this.person(p, e, s, side)
-    }
-    for (let i = 0; i < 230; i++) {
-      const park = moving >= this.carLimit || random() < 0.36
-      if (park && parked >= this.carLimit * 0.6) {
-        if (moving >= this.carLimit) break
-        continue
+    if (!roads.length) return
+    for (let i = 0; i < 200 && (moving < movingLimit || parked < parkLimit); i++) {
+      const park = moving >= movingLimit || (parked < parkLimit && this.random() < 0.24)
+      const e = this.pick(roads)
+      const pad = park ? 12 : 5
+      if (e.length <= 2 * pad) continue
+      const s = pad + this.random() * (e.length - 2 * pad)
+      const p = along(e, s, 0)
+      if (park) {
+        // Measure from the outermost travel lane, including on one-way roads.
+        const curb = e.road.width / 2 - 1.16
+        const outer = e.one ? (e.lanes - 1) * 1.55 : 1.75 + (e.lanes - 1) * 3.05
+        if (curb - outer < 2.65 || e.road.class.startsWith('motorway') || e.road.class.endsWith('_link'))
+          continue
+        const place = shift(along(e, s, e.lanes - 1), 0, curb - outer)
+        p.x = place.x
+        p.z = place.z
       }
-      const e = this.pick(near)
-      if (e.length < 7 || (park && (e.road.width < 9 || e.road.class?.includes('motorway')))) continue
-      const s = 3 + random() * (e.length - 6)
-      const kind = park ? this.pick(roster.slice(0, 6)) : this.pick(roster)
-      const p = park
-        ? shift(along(e, s, 0), 0, e.road.width * 0.5 - (e.one ? 0 : 1.75) - 1.15)
-        : along(e, s, 0)
       const d = dist(p, center)
-      if (
-        d > this.radius ||
-        d < (this.tickNo < 3 ? (park ? 9 : 19) : 65) ||
-        dist(p, hero) < 8 ||
-        (Math.abs(p.x) < 5 && p.z > 55 && p.z < 132)
-      )
-        continue
-      let occupied = false
-      for (const v of this.cars)
-        if (dist(v.p, p) < 8) {
-          occupied = true
-          break
-        }
-      if (occupied) continue
+      if (d > this.radius || d < (this.tickNo === 0 ? (park ? 12 : 22) : 62)) continue
+      const kind =
+        park || e.length < 28 || e.road.width < 10
+          ? roster[Math.floor(this.random() * 6)]
+          : this.pick(roster)
+      if (!this.available(p, hero, park ? 8 : 12)) continue
       this.driver(p, kind, park, e, s)
       if (park) parked++
       else moving++
     }
   }
+  spawn(center: Pose, hero: Pose) {
+    const near = this.net.near(center, this.radius)
+    this.traffic(center, hero, near)
+    const view = { ...center, yaw: this.heading?.() ?? center.yaw }
+    const title = views.title
+    if (this.empty && dist(center, title.pose) < 0.1)
+      view.yaw = Math.atan2(title.eye[0] - title.target[0], title.eye[2] - title.target[2])
+    const shops = this.shops?.() ?? []
+    const busy = Math.hypot(center.x, center.z) < 2200 || shops.some((s) => dist(s, center) < 145)
+    const maxPed = Math.round(this.capacity * (this.night ? 0.74 : 1) * (busy ? 1 : 0.78))
+    const sin = Math.sin(view.yaw),
+      cos = Math.cos(view.yaw)
+    for (const [id, n] of this.people.rows) {
+      const d = dist(view, n.p)
+      const behind = (n.p.x - view.x) * sin + (n.p.z - view.z) * cos > d * 0.2
+      if (d > 135 || (d > 76 && behind && !n.circuit)) this.people.remove(id)
+    }
+    if (this.people.rows.size > maxPed) {
+      const sorted = [...this.people.rows].sort((a, b) => dist(view, a[1].p) - dist(view, b[1].p))
+      for (const [id] of sorted.slice(maxPed)) this.people.remove(id)
+    }
+    if (!near.length) return
+    if (dist(center, { x: -1, z: 115 }) < 88 && this.tickNo % 120 === 0)
+      this.promenade(maxPed, hero, center)
+    fillSidewalks(this, view, hero, near, maxPed)
+  }
   physics(v: Driver, d: number) {
-    if (this.empty) return
+    if (this.empty) {
+      if (v.body) this.world.removeRigidBody(v.body)
+      v.body = null
+      return
+    }
     if (v.body && d > 55) {
       this.world.removeRigidBody(v.body)
       v.body = null
@@ -281,94 +419,20 @@ export class Population {
     b.setNextKinematicRotation({ x: 0, y: Math.sin(v.p.yaw / 2), z: 0, w: Math.cos(v.p.yaw / 2) })
   }
   drive(v: Driver, hero: Car, center: Pose) {
-    const { edge: e, p } = v
-    const end = e.length - v.s
-    if (this.tickNo % 5 === 0) {
-      const flow = (lane: number) => {
-        let gap = 100,
-          lead = 0,
-          behind = 100
-        for (const o of this.cars) {
-          if (o === v || o.edge !== e || o.lane !== lane || o.park) continue
-          const diff = o.s - v.s
-          if (diff >= 0 && diff < gap) {
-            gap = diff
-            lead = o.speed
-          }
-          if (diff < 0) behind = Math.min(behind, -diff - o.speed)
-        }
-        return { acc: idm(v.speed, e.limit, gap - 4.6, lead), behind }
-      }
-      const same = flow(v.lane)
-      v.choice = same.acc
-      if (e.lanes > 1 && end > 16 && same.acc < 0 && v.idle <= 0) {
-        const other = (v.lane + 1) % e.lanes,
-          alt = flow(other)
-        if (alt.behind > 7 && alt.acc > same.acc + 0.5) {
-          v.lane = other
-          v.choice = alt.acc
-          v.idle = 3
-        }
-      }
-      const stopped = e.b.stop || (v.kind === 'bus' && e.b.bus)
-      const red = e.b.signal && !green(this.time, e.yaw, e.b)
-      const occupied = this.reservations.get(e.b) ?? 0
-      if (
-        end < 28 &&
-        end > 1 &&
-        v.stuck < 14 &&
-        (red || (stopped && v.wait < (e.b.bus ? 3 : 1)) || (occupied > this.time && v.wait < 2))
-      ) {
-        v.choice = Math.min(v.choice, idm(v.speed, e.limit, end - 2, 0))
-      }
-      if (dist(p, hero.pose) < 19) {
-        const front = shift(p, Math.max(3, v.speed * 0.7))
-        if (dist(front, hero.pose) < 5 || dist(shift(p, 3), hero.pose) < 3) v.choice = -7.6
-        if (hero.horn > 0 || hero.impact > 2 || this.siren > 0.6) v.panic = 2.4
-      }
-    }
-    if (v.speed < 0.45) {
-      v.stuck += STEP
-      if (end < 8) v.wait += STEP
-    } else v.stuck = 0
-    v.idle -= STEP
-    v.panic -= STEP
-    v.speed = Math.max(0, v.speed + STEP * (v.panic > 0 ? -3 : v.choice))
-    v.s += v.speed * STEP
-    if (v.s >= e.length) {
-      this.reservations.set(e.b, this.time + 1.05)
-      const options = e.b.out.filter((o) => o.b !== e.a)
-      const straight = options.filter((o) => Math.abs(wrap(o.yaw - e.yaw)) < 0.5)
-      const next = this.pick(
-        straight.length && this.random() < 0.8 ? straight : options.length ? options : e.b.out,
-      )
-      if (next) {
-        v.edge = next
-        v.lane = Math.min(v.lane, next.lanes - 1)
-        v.s -= e.length
-        v.wait = 0
-      } else {
-        v.speed = 0
-        v.stuck = 24
-      }
-    }
-    v.p = mixPose(p, along(v.edge, v.s, v.lane), 0.18)
-    if (v.police && this.heat.level >= 2) {
-      const goal = this.heat.searching ? this.heat.last : center
-      v.repath -= STEP
-      if (v.repath < 0) {
-        v.trail = this.net.route(p, goal).slice(1)
-        v.repath = 1.2 + this.random() * 0.8
-      }
-      const d = dist(p, goal)
-      if (d < 29 && this.visible(p, goal)) v.trail = [goal]
-      v.p = move(p, v.trail, Math.min(14 + 2 * this.heat.level, d * 0.88), STEP)
-      v.stuck = 0
-    }
+    drive(this, v, hero, center)
   }
   visible(a: Point, b: Point) {
     const d = dist(a, b)
-    if (d < 1) return true
+    if (d < 1e-6) return true
+    // The opening shot can run with an unstepped Rapier broad phase.
+    // Check the already-loaded footprint index while picking sightlines.
+    if (this.space && (!this.tickNo || this.empty) && d > 1) {
+      const dx = (b.x - a.x) / d,
+        dz = (b.z - a.z) / d
+      for (let s = 1; s < d; s += 1.5) {
+        if (this.space.blocked({ x: a.x + dx * s, z: a.z + dz * s })) return false
+      }
+    }
     const ray = new R.Ray({ x: a.x, y: 1.45, z: a.z }, { x: (b.x - a.x) / d, y: 0, z: (b.z - a.z) / d })
     return !this.world.castRay(ray, d, true, R.QueryFilterFlags.ONLY_FIXED)
   }
@@ -384,13 +448,12 @@ export class Population {
     for (const n of this.people) {
       n.prev = n.p
       n.timer -= dt
-      const d = dist(n.p, car.pose)
       if (
-        d < 2.1 &&
         Math.abs(car.speed) > 5 &&
         n.state !== 'knockdown' &&
         !this.empty &&
-        car.elevation < 1
+        car.elevation < 1 &&
+        vehicleCovers(n.p, car.pose, car.model, this.manifest, 0.05)
       ) {
         n.state = 'knockdown'
         n.timer = 3
@@ -404,54 +467,20 @@ export class Population {
         if (n.state === 'knockdown') {
           n.state = 'get_up'
           n.timer = 0.8
+        } else if (n.state === 'walk' && !n.cross && this.random() < 0.22) {
+          n.state = this.pick(['phone', 'idle', 'wave'])
+          n.timer = 1.6 + this.random() * 2.6
         } else {
-          n.state = this.random() < 0.68 ? 'walk' : this.pick(['talk', 'phone', 'idle', 'wave'])
-          n.timer = 2 + this.random() * 6
+          n.state = 'walk'
+          n.timer = 6 + this.random() * 10
         }
       }
-      if (n.state !== 'walk' && n.state !== 'flee') continue
-      const e = n.edge,
-        run = n.state === 'flee'
-      if (n.cross > 0) {
-        n.cross = Math.max(0, n.cross - (dt * 1.7) / e.road.width)
-      } else if (n.s < e.length) n.s += (run ? 4.8 : n.speed) * dt
-      else {
-        if (!run && e.b.signal && !green(this.time, e.yaw, e.b)) continue
-        const choices = e.b.out.filter((o) => o.b !== e.a)
-        const next = this.pick(choices.length ? choices : e.b.out)
-        if (!next) {
-          n.timer = 1
-          n.state = 'idle'
-          continue
-        }
-        if (next.b === e.a) n.side *= -1
-        if (!run && e.b.out.length >= 3 && this.random() < 0.13) {
-          n.side *= -1
-          n.cross = 1
-        }
-        n.edge = next
-        n.s = 0
-      }
-      const target = along(n.edge, n.s, 0, n.side * (1 - 2 * n.cross || 0.01))
-      const length = dist(n.p, target)
-      if (length > 0.003) {
-        target.yaw = angle(n.p, target)
-        const next = mixPose(n.p, target, Math.min(1, ((run ? 5 : 1.9) * dt) / length))
-        next.yaw = n.p.yaw + wrap(target.yaw - n.p.yaw) * 0.24
-        if (
-          !this.empty &&
-          dist(n.p, center) < 40 &&
-          !this.visible(n.p, shift({ ...next, yaw: target.yaw }, 0.32))
-        ) {
-          n.s += 1.7
-          n.state = 'idle'
-          n.timer = 2
-        } else n.p = next
-      }
+      if (n.state === 'walk' || n.state === 'flee') walk(this, n, car, center, dt)
     }
   }
   tick(car: Car, p: Pose, stopped: boolean) {
     this.time += STEP
+    this.heroModel = car.model
     if (this.tickNo % 24 === 0) this.spawn(p, car.pose)
     if (this.tickNo % 2 === 0) this.pedestrians(car, p, STEP * 2)
     const heat = this.heat
@@ -482,7 +511,7 @@ export class Population {
         this.blockadeTimer = 20
         this.blocked = this.net.closest(shift(p, 112)).p
       }
-      if (this.blocked && dist(this.blocked, p) < 4) {
+      if (!this.empty && this.blocked && dist(this.blocked, p) < 4) {
         car.hp = Math.max(0, car.hp - 18)
         car.body.setLinvel({ x: 0, y: 0, z: 0 }, true)
         this.events.emit('message', 'Roadblock  /  Tires damaged')
