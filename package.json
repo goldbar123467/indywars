@@ -40,6 +40,7 @@
     "worldgen": "node tools/worldgen.mjs",
     "assets": "npm run worldgen && node tools/blender.mjs && node tools/optimize-assets.mjs && npm run check:budgets",
     "check:budgets": "node tools/check-budgets.mjs",
+    "previews": "node tools/blender.mjs --previews && node tools/contact-sheet.mjs",
     "test:e2e": "playwright test",
     "shots": "node tools/capture.mjs shots",
     "bench": "node tools/capture.mjs bench",

@@ -2,10 +2,10 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
 const path = 'data/osm/mile-square.json.gz'
 if (!existsSync(path) && existsSync('public/assets/manifest.json')) {
-  const {map} = JSON.parse(readFileSync('public/assets/manifest.json','utf8'))
-  mkdirSync('.cache',{recursive:true})
-  writeFileSync('.cache/downtown.json', readFileSync('public/assets/'+map.file))
-  console.log('Using pinned ODbL extract',map.file)
+  const { map } = JSON.parse(readFileSync('public/assets/manifest.json', 'utf8'))
+  mkdirSync('.cache', { recursive: true })
+  writeFileSync('.cache/downtown.json', readFileSync('public/assets/' + map.file))
+  console.log('Using pinned ODbL extract', map.file)
   process.exit(0)
 }
 if (!existsSync(path)) throw Error('Run npm run osm first')
