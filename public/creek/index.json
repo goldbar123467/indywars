@@ -1,0 +1,25 @@
+{
+  "models": [
+    {
+      "key": "dogwood",
+      "file": "dogwood.c77d8f83787f.glb",
+      "height": 5.77,
+      "radius": 3.77,
+      "low": "dogwood_lod1.3b371541550b.glb"
+    },
+    {
+      "key": "redbud",
+      "file": "redbud.f1164689b0f6.glb",
+      "height": 5.58,
+      "radius": 3.4,
+      "low": "redbud_lod1.234c882a1e60.glb"
+    },
+    {
+      "key": "willow",
+      "file": "willow.6a4d4ef4797e.glb",
+      "height": 8.65,
+      "radius": 4.52,
+      "low": "willow_lod1.b552b696cc41.glb"
+    }
+  ]
+}
