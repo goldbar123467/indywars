@@ -1,1 +1,18 @@
-[]
+[
+  {
+    "file": "glitch-stairs.mp3",
+    "title": "Glitch Stairs",
+    "artist": "Fupi",
+    "source": "https://opengameart.org/content/glitch-stairs",
+    "download": "https://opengameart.org/sites/default/files/glitchstairs_6.ogg",
+    "license": "CC0-1.0"
+  },
+  {
+    "file": "lofi-hip-hop.mp3",
+    "title": "LoFi Hip Hop",
+    "artist": "omfgdude",
+    "source": "https://opengameart.org/content/lofi-hip-hop",
+    "download": "https://opengameart.org/sites/default/files/lofihiphop.ogg",
+    "license": "CC0-1.0"
+  }
+]

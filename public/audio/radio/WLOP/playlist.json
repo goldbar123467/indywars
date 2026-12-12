@@ -1,1 +1,18 @@
-[]
+[
+  {
+    "file": "silent-dance-floor.mp3",
+    "title": "Silent Dance Floor",
+    "artist": "Umplix",
+    "source": "https://opengameart.org/content/dance-music-pack",
+    "download": "https://opengameart.org/sites/default/files/silent_dance_floor.wav",
+    "license": "CC0-1.0"
+  },
+  {
+    "file": "twin-layers.mp3",
+    "title": "Twin Layers",
+    "artist": "Umplix",
+    "source": "https://opengameart.org/content/dance-music-pack",
+    "download": "https://opengameart.org/sites/default/files/twin_layers.wav",
+    "license": "CC0-1.0"
+  }
+]

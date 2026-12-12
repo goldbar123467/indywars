@@ -1,1 +1,18 @@
-[]
+[
+  {
+    "file": "hot-roadway-remake.mp3",
+    "title": "Hot Roadway (Remake)",
+    "artist": "MintoDog",
+    "source": "https://opengameart.org/content/hot-roadway-remake",
+    "download": "https://opengameart.org/sites/default/files/hot_roadway_remake_bpm160.mp3",
+    "license": "CC0-1.0"
+  },
+  {
+    "file": "super-wreck-roadway.mp3",
+    "title": "Super Wreck Roadway",
+    "artist": "Umplix",
+    "source": "https://opengameart.org/content/super-wreck-roadway",
+    "download": "https://opengameart.org/sites/default/files/super_wreck_roadway.wav",
+    "license": "CC0-1.0"
+  }
+]

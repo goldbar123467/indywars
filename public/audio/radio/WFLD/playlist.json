@@ -1,1 +1,18 @@
-[]
+[
+  {
+    "file": "country.mp3",
+    "title": "Country",
+    "artist": "Alex McCulloch (Pro Sensory)",
+    "source": "https://opengameart.org/content/country",
+    "download": "https://opengameart.org/sites/default/files/Country1_1.mp3",
+    "license": "CC0-1.0"
+  },
+  {
+    "file": "spaghetti-western.mp3",
+    "title": "Spaghetti Western",
+    "artist": "Julie Damsgaard / Spring Spring / Spring Enterprises",
+    "source": "https://opengameart.org/content/spaghetti-western",
+    "download": "https://opengameart.org/sites/default/files/spagetti%20western_0.ogg",
+    "license": "CC0-1.0"
+  }
+]

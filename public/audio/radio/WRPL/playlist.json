@@ -1,1 +1,18 @@
-[]
+[
+  {
+    "file": "guitar-tunes.mp3",
+    "title": "Guitar Tunes",
+    "artist": "Centurion_of_war",
+    "source": "https://opengameart.org/content/guitar-tunes",
+    "download": "https://opengameart.org/sites/default/files/guitarist2.2_1.ogg",
+    "license": "CC0-1.0"
+  },
+  {
+    "file": "chills.mp3",
+    "title": "Chills",
+    "artist": "Holizna",
+    "source": "https://opengameart.org/content/chills",
+    "download": "https://opengameart.org/sites/default/files/01_holiznacc0_-_chills_0.mp3",
+    "license": "CC0-1.0"
+  }
+]
