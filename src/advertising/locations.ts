@@ -41,13 +41,14 @@ function wall(id: 'soda' | 'market' | 'pork' | 'vinyl', edge: Edge, width: numbe
 }
 
 export const murals = [
-  // Opening camera and inbound lanes of Market Street.
-  wall('soda', [-66.5, 33.43, -74.62, 8.98], 17.8, 6.2), // 340404005
-  wall('pork', [72.79, 16.93, 61.68, 43.74], 15.6, 7.1), // 340965638
-  wall('market', [77.9, -12, 99.91, -12.78], 14.8, 6.1), // 338986225
+  // Keep the Circle's sunburst wall clear. These five faces have brickwork and
+  // projecting cornices up to 12.84 m in the streamed street layer.
+  wall('soda', [-74.62, 8.98, -99.54, 8.27], 17.8, 13.25), // 340404005
+  wall('pork', [72.79, 16.93, 61.68, 43.74], 15.6, 13.25), // 340965638
+  wall('market', [77.9, -12, 99.91, -12.78], 14.8, 13.25), // 338986225
   // Side streets off the starting block.
-  wall('vinyl', [-93.85, 140.36, -77.27, 140.78], 13.8, 6.3), // 340403995
-  wall('pork', [-19.01, 178.67, -60.22, 176.04], 17.2, 6.7), // 340403992
+  wall('vinyl', [-93.85, 140.36, -77.27, 140.78], 13.8, 13.25), // 340403995
+  wall('pork', [-19.01, 178.67, -60.22, 176.04], 17.2, 13.25), // 340403992
   wall('soda', [209.53, 20.18, 208.81, 46.45], 14, 6.1), // 340965639
   // Mass Ave, Fountain Square, Broad Ripple and the Canal.
   wall('vinyl', [929.73, -900.71, 947.64, -900.32], 13.5, 6), // 203439407
