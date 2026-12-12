@@ -390,6 +390,7 @@ function createMixer(events: EventsBus) {
     weather: string,
     paused: boolean,
     settings: Settings,
+    liveBroadcasts = false,
   ) {
     const t = ctx.currentTime
     const wet = weather === 'rain' || weather === 'thunderstorm'
@@ -432,7 +433,7 @@ function createMixer(events: EventsBus) {
     glide(radio.gain, selected ? settings.radio * (t - lastDialogue < 3 ? 0.63 : 1) : 0, t)
     glide(synth.gain, streaming ? 0 : 1, t)
     if (paused || !selected) return
-    if (settings.subtitles && t > breakAt && t - lastDialogue > 8) {
+    if (settings.subtitles && !liveBroadcasts && t > breakAt && t - lastDialogue > 8) {
       const channel = stations[selected - 1]
       events.emit(
         'dialogue',
