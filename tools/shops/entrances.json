@@ -1,0 +1,38 @@
+[
+  {
+    "id": "pork",
+    "kind": "diner",
+    "name": "Pork Authority",
+    "x": -15.68,
+    "z": 91,
+    "yaw": 1.609,
+    "width": 14
+  },
+  {
+    "id": "vinyl",
+    "kind": "records",
+    "name": "Ripple Records",
+    "x": 11.18,
+    "z": 94,
+    "yaw": -1.549,
+    "width": 13
+  },
+  {
+    "id": "pitfit",
+    "kind": "apparel",
+    "name": "Gridwear",
+    "x": 9.88,
+    "z": 122,
+    "yaw": -1.544,
+    "width": 14
+  },
+  {
+    "id": "pantry",
+    "kind": "market",
+    "name": "Circle Market",
+    "x": -17.33,
+    "z": 126,
+    "yaw": 1.6,
+    "width": 16
+  }
+]
