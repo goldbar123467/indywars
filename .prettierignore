@@ -1,0 +1,7 @@
+docs/MASTER_PROMPT.md
+public/
+docs/perf/
+node_modules/
+dist/
+.cache/
+package-lock.json
