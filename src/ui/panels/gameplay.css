@@ -1,0 +1,560 @@
+.cc-play {
+  --edge: clamp(15px, 3.25vmin, 48px);
+  --dial: min(11.5em, 16vw);
+  --strip: rgba(6, 24, 39, 0.91);
+  --shadow: 0 2px 4px #00101edb, 0 0 12px #00101e91;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  color: var(--cc-paper);
+  font: 600 calc(clamp(12px, min(1.6vh, 1.28vw), 19px) * var(--cc-play-scale))/1.22 var(--cc-body);
+  background:
+    radial-gradient(ellipse 32em 16em at left bottom, #021424b0, transparent),
+    radial-gradient(ellipse 23em 14em at right bottom, #021424a8, transparent),
+    radial-gradient(ellipse 20em 9em at right top, #0214248a, transparent);
+}
+
+.cc-play progress {
+  appearance: none;
+  display: block;
+  height: 0.3em;
+  width: 100%;
+  border: 0;
+  color: inherit;
+  background: #ffffff50;
+}
+
+.cc-play progress::-webkit-progress-bar {
+  background: transparent;
+}
+.cc-play progress::-webkit-progress-value {
+  background: currentColor;
+}
+.cc-play progress::-moz-progress-bar {
+  background: currentColor;
+}
+
+.cc-play button {
+  padding: 0;
+  min-width: 0;
+  min-height: 0;
+  border: 0;
+  color: var(--cc-paper);
+  font: inherit;
+  background: var(--strip);
+}
+
+.cc-play button:focus-visible {
+  outline: 0.16em solid var(--cc-paper);
+  outline-offset: 0.25em;
+}
+
+.cc-play-nav,
+.cc-play-status,
+.cc-play-notes,
+.cc-play-dash,
+.cc-play-mode,
+.cc-play-captions {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+/* The radar and gauges share one ground shadow. No panel over the road. */
+.cc-play-nav {
+  left: var(--edge);
+  bottom: var(--edge);
+  flex-direction: row;
+  gap: 0.8em;
+  text-shadow: var(--shadow);
+}
+
+.cc-play button.cc-play-radar {
+  width: var(--dial);
+  height: var(--dial);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1px #f6f1df90,
+    0 0.25em 0.9em #00101e80;
+}
+
+.cc-play-radar #radar {
+  display: block;
+  border-radius: inherit;
+  width: 95%;
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.cc-play-radar span {
+  position: absolute;
+  top: 4%;
+  right: 4%;
+  text-transform: uppercase;
+  font: 600 0.82em/1.62 var(--cc-body);
+  letter-spacing: 0.04em;
+  background: var(--cc-paper);
+  color: var(--cc-ink);
+  min-width: 1.7em;
+  padding-inline: 0.33em;
+  transform: skewX(-12deg);
+}
+
+.cc-play-radar:hover span,
+.cc-play-account button:hover {
+  background: var(--cc-orange);
+  color: var(--cc-ink);
+}
+
+.cc-play-location {
+  width: min(13em, 14.7vw);
+  padding-bottom: 0.12em;
+}
+
+.cc-play-road {
+  text-transform: uppercase;
+  font: italic 800 1.58em/0.98 var(--cc-display);
+  overflow-wrap: anywhere;
+}
+
+.cc-play-district {
+  margin-top: 0.48em;
+  font-size: 0.75em;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.cc-play-gauges {
+  display: flex;
+  gap: 0.54em;
+  width: 100%;
+  margin-top: 0.62em;
+  filter: drop-shadow(0 1px 2px #00101ebd);
+}
+
+.cc-play-gauge {
+  display: flex;
+  align-items: center;
+  gap: 0.22em;
+  flex: 1;
+  min-width: 0;
+}
+
+.cc-play-gauge svg {
+  width: 0.89em;
+  flex: none;
+}
+.cc-play-gauge progress {
+  min-width: 0;
+  transform: skewX(-14deg);
+  background: #05182698;
+}
+.cc-play-armor {
+  color: #84e5ff;
+}
+.cc-play-stamina {
+  color: #fadb6e;
+}
+.cc-play-health[data-low='true'] {
+  color: #ff774c;
+}
+
+/* Objective and event strip. The cut at the fly edge mirrors the flag. */
+.cc-play-notes {
+  top: var(--edge);
+  left: var(--edge);
+  max-width: min(25em, 54vw);
+  align-items: flex-start;
+  gap: 0.65em;
+  filter: drop-shadow(0 0.22em 0.6em #00101e38);
+}
+
+.cc-play-objective,
+.cc-play-notice {
+  padding: 0.68em 1.68em 0.78em 0.9em;
+  border-left: 0.24em solid var(--cc-orange);
+  background: linear-gradient(100deg, var(--strip) 25%, #081e30d9);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 0.95em) 100%, 0 100%);
+}
+
+.cc-play-job {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4em 0.75em;
+  text-transform: uppercase;
+  font: italic 800 1.45em/1 var(--cc-display);
+}
+
+.cc-play-job b {
+  display: flex;
+  gap: 0.4em;
+  font: inherit;
+}
+
+.cc-play-job b::before {
+  content: '';
+  align-self: center;
+  width: 1.12em;
+  height: 0.56em;
+  transform: skewX(-14deg);
+  background: conic-gradient(
+      var(--cc-orange) 25%,
+      transparent 0 50%,
+      var(--cc-orange) 0 75%,
+      transparent 0
+    )
+    0 0/0.56em 0.56em;
+}
+
+.cc-play-job span {
+  color: #ffc195;
+  font: 600 0.58em/1.1 var(--cc-body);
+  letter-spacing: 0.06em;
+}
+
+.cc-play-job time {
+  padding: 0.08em 0.32em 0.12em;
+  background: var(--cc-paper);
+  color: var(--cc-ink);
+  font-size: 0.9em;
+  font-variant-numeric: tabular-nums;
+}
+
+.cc-play-job .urgent {
+  background: var(--cc-orange);
+}
+.cc-play-step {
+  margin-top: 0.42em;
+}
+.cc-play-notice {
+  color: var(--cc-ink);
+  background: var(--cc-paper);
+}
+
+.cc-play-status {
+  top: var(--edge);
+  right: var(--edge);
+  gap: 0.6em;
+}
+
+.cc-play-account {
+  display: flex;
+  align-items: center;
+  gap: 0.85em;
+}
+
+.cc-play-account span {
+  font: italic 800 1.78em/1 var(--cc-display);
+  text-shadow: var(--shadow);
+}
+
+.cc-play-account button {
+  display: grid;
+  place-items: center;
+  width: max(32px, 2.55em);
+  aspect-ratio: 1;
+  transform: skewX(-12deg);
+  border-radius: 0;
+  box-shadow: inset 0 0 0 1px #f6f1df42;
+}
+
+.cc-play-account svg {
+  width: 48%;
+}
+
+.cc-play-heat {
+  display: flex;
+  position: relative;
+  align-items: center;
+  gap: 0.66em;
+  background: var(--strip);
+  font: italic 800 1.13em/1.2 var(--cc-display);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.38em 0.76em;
+}
+
+.cc-play-heat span {
+  display: flex;
+  gap: 0.19em;
+  transform: skewX(-16deg);
+}
+.cc-play-heat i {
+  background: #ffffff4a;
+  width: 0.52em;
+  height: 0.87em;
+}
+.cc-play-heat i.lit {
+  background: var(--cc-orange);
+}
+.cc-play-heat progress {
+  position: absolute;
+  inset: 100% 0 auto;
+  color: var(--cc-orange);
+}
+
+/* Gear, speed and engine load use the vehicle simulation's own values. */
+.cc-play-dash,
+.cc-play-mode {
+  bottom: var(--edge);
+  right: var(--edge);
+  text-shadow: var(--shadow);
+  text-transform: uppercase;
+  gap: 0.65em;
+}
+
+.cc-play-velocity {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6em;
+  padding-inline-end: 0.24em;
+  font: italic 800 1em/1 var(--cc-display);
+}
+
+.cc-play-velocity b {
+  background: var(--cc-orange);
+  color: var(--cc-ink);
+  text-shadow: none;
+  text-align: center;
+  font: inherit;
+  font-size: 1.6em;
+  min-width: 1.14em;
+  padding-block: 0.05em 0.12em;
+  transform: skewX(-10deg);
+}
+
+.cc-play-velocity span {
+  font-size: 6.3em;
+  line-height: 0.83;
+  letter-spacing: -0.04em;
+}
+.cc-play-velocity em {
+  font: inherit;
+  font-size: 1.4em;
+}
+
+.cc-play progress.cc-play-rpm {
+  width: 12.4em;
+  height: 0.49em;
+  margin-right: 0.2em;
+  color: var(--cc-orange);
+  background: #f6f1df75;
+  transform: skewX(-19deg);
+  mask: repeating-linear-gradient(90deg, black 0 3%, transparent 3% 4%);
+}
+
+.cc-play-station,
+.cc-play-condition {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  letter-spacing: 0.14em;
+  font-size: 0.85em;
+}
+
+.cc-play-station svg {
+  width: 1.14em;
+  color: #ff985b;
+}
+.cc-play-condition[data-critical='true'] {
+  background: var(--cc-orange);
+  color: var(--cc-ink);
+  text-shadow: none;
+  padding: 0.18em 0.5em;
+}
+
+.cc-play-mode {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 0.47em;
+  font: italic 800 1.36em/1 var(--cc-display);
+}
+
+.cc-play-mode span {
+  font-size: 2.7em;
+  line-height: 0.84;
+}
+
+.cc-play-reticle {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  width: 0.34em;
+  height: 0.34em;
+  border-radius: 50%;
+  background: var(--cc-paper);
+  box-shadow:
+    0 0 0 1px #00101e,
+    0 0 0.38em #00101e;
+}
+
+.cc-play-captions {
+  bottom: var(--edge);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(35em, 100vw - 2 * (var(--edge) + var(--dial) + 1.6em + min(13em, 14.7vw)));
+  align-items: center;
+  text-align: center;
+}
+
+.cc-play-prompt,
+.cc-play-subtitle {
+  padding: 0.67em 0.93em;
+  background: var(--strip);
+  box-shadow: 0 0.13em 0.65em #01101e38;
+  line-height: 1.36;
+  max-width: 100%;
+}
+
+.cc-play-prompt {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  justify-content: center;
+  flex-wrap: wrap;
+  border-bottom: 0.16em solid var(--cc-orange);
+}
+
+.cc-play-prompt kbd {
+  font-size: 0.96em;
+}
+.cc-play-hint {
+  gap: 0.65em 1em;
+  border-bottom: none;
+  font-size: 0.95em;
+}
+.cc-play-hint span {
+  display: flex;
+  align-items: center;
+  gap: 0.42em;
+}
+.cc-play-subtitle {
+  font-size: 1.13em;
+  text-wrap: balance;
+}
+.cc-play-subtitle b {
+  color: #ff9c68;
+  margin-right: 0.5em;
+  text-transform: uppercase;
+  font: italic 800 1.08em/1 var(--cc-display);
+  letter-spacing: 0.04em;
+}
+
+.cc-play-banner {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  top: 35%;
+  padding: 0.2em 0.5em 0.3em;
+  background: linear-gradient(90deg, transparent, var(--strip) 35% 65%, transparent);
+  font: italic 800 4.8em/1 var(--cc-display);
+  text-transform: uppercase;
+  text-align: center;
+  text-shadow: var(--shadow);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cc-play[data-motion='true'] :is(.cc-play-notice, .cc-play-objective, .cc-play-prompt, .cc-play-heat) {
+    animation: cc-play-in 160ms ease-out;
+  }
+}
+
+@keyframes cc-play-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.4em);
+  }
+}
+
+@media (max-width: 1050px) {
+  .cc-play {
+    --dial: min(10.6em, 18vw);
+  }
+  .cc-play-nav {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.65em;
+  }
+  .cc-play-location {
+    width: max(var(--dial), 18vw);
+  }
+  .cc-play-road {
+    font-size: 1.34em;
+  }
+  .cc-play-district {
+    margin-top: 0.35em;
+  }
+  .cc-play-gauges {
+    margin-top: 0.34em;
+  }
+  .cc-play-captions {
+    width: min(35em, 100vw - 2 * (var(--edge) + max(18vw, 13em)));
+  }
+  .cc-play-velocity span {
+    font-size: 4.8em;
+  }
+  .cc-play progress.cc-play-rpm {
+    width: 10.8em;
+  }
+}
+
+@media (max-width: 720px) {
+  .cc-play {
+    --dial: min(9em, 23vw);
+    --edge: 14px;
+  }
+  .cc-play-location {
+    width: min(12em, 36vw);
+  }
+  .cc-play-captions {
+    width: calc(100vw - 2 * var(--edge));
+    bottom: calc(2 * var(--edge) + var(--dial) + 6.6em);
+  }
+  .cc-play-hint span:last-child {
+    display: none;
+  }
+  .cc-play-job {
+    font-size: 1.18em;
+  }
+  .cc-play-heat {
+    font-size: 0.92em;
+  }
+  .cc-play-account span {
+    font-size: 1.4em;
+  }
+  .cc-play-velocity span {
+    font-size: 4em;
+  }
+  .cc-play progress.cc-play-rpm {
+    width: 9.8em;
+  }
+  .cc-play-banner {
+    font-size: 3.5em;
+  }
+}
+
+@media (max-height: 520px) {
+  .cc-play {
+    --dial: min(7.2em, 22vh);
+    --edge: 12px;
+  }
+  .cc-play-district {
+    display: none;
+  }
+  .cc-play-captions {
+    bottom: var(--edge);
+    width: 43vw;
+  }
+  .cc-play-hint span:last-child {
+    display: none;
+  }
+  .cc-play-dash {
+    font-size: 0.86em;
+  }
+}
