@@ -10,6 +10,7 @@ CLIPS = {
     "enter_L": 24, "exit_L": 24, "enter_R": 24, "exit_R": 24, "drive": 30,
     "punch": 18, "aim": 27, "shoot": 9, "hit": 12, "knockdown": 18, "get_up": 27,
     "cower": 27, "flee": 15, "wave": 33, "phone": 54, "talk": 45, "dance": 30,
+    "swim": 30, "vault": 18,
 }
 
 
@@ -37,6 +38,18 @@ def pose(clip: str, t: float):
             hip_y = 7*cycle
             angles["spine"] = (-7-5*speed, -14*cycle, 0)
             angles["head"] = (5+4*speed, 7*cycle, 0)
+        elif clip == "swim":
+            hip_x, hip_y = -69, 17*cycle
+            arm, elbow, spread = 101+67*s*cycle, 18+31*(1-s*cos(a)), 21+16*s*cos(a)
+            leg, shin, foot = 3+16*s*cycle, -12-9*s*cos(a), -28
+            angles["head"] = (39, -13*cycle, 0)
+            angles["spine"] = (9, -11*cycle, 0)
+        elif clip == "vault":
+            hip_y = 33*arc
+            leg, shin, foot = (83-27*s)*arc, (-95+29*s)*arc, -19*arc
+            arm, elbow, spread = (79+13*s)*arc, 11+11*s*cycle, 8+18*arc
+            angles["spine"] = (-38*arc, 16*arc, 14*arc)
+            angles["head"] = (21*arc, 0, 0)
         elif clip in ("jump_start", "land"):
             q = t if clip == "jump_start" else 1-t
             leg, shin, foot = 34*q, -71*q, 37*q
@@ -112,13 +125,14 @@ def pose(clip: str, t: float):
         angles["shin_"+h] = (shin, 0, 0)
         angles["shoe_"+h] = (foot, 0, 0)
     angles["hips"] = (hip_x, hip_y, hip_z)
+    angles["jaw"] = (-4*abs(sin(3.5*a)) if clip == "talk" else 0, 0, 0)
     return (shift, height, 0), angles
 
 
 def animate(rig):
     scene = bpy.context.scene
     scene.render.fps = 24
-    scene.frame_start, scene.frame_end = 1, max(CLIPS.values())+1
+    scene.frame_start, scene.frame_end = 0, max(CLIPS.values())
     data = rig.animation_data_create()
     for pb in rig.pose.bones:
         pb.rotation_mode = "XYZ"
@@ -130,10 +144,10 @@ def animate(rig):
             location, angles = pose(clip, frame/duration)
             hips = rig.pose.bones["hips"]
             hips.location = location
-            hips.keyframe_insert(data_path="location", frame=frame+1)
+            hips.keyframe_insert(data_path="location", frame=frame)
             for bone, rotation in angles.items():
                 pb = rig.pose.bones[bone]
                 pb.rotation_euler = tuple(map(radians, rotation))
-                pb.keyframe_insert(data_path="rotation_euler", frame=frame+1)
+                pb.keyframe_insert(data_path="rotation_euler", frame=frame)
     data.action = bpy.data.actions["idle"]
-    scene.frame_set(1)
+    scene.frame_set(0)

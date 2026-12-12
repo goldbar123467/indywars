@@ -340,6 +340,20 @@ class Model:
         self.part("light_reverse", self.race_lamp(0, -2.035, "EMIS_reverse", .379))
         self.anchor("seat_driver", (0, 0, .349))
 
+    def bumpers(self):
+        d = self.design
+        if self.lod == 2:
+            return
+        for direction, end in [(1, "F"), (-1, "R")]:
+            piece = Mesh()
+            width = d.width*.937
+            piece.box(0, 0, .029, width, .198, .107, "Carbon", .062)
+            piece.box(0, .031*direction, -.023, width+.032, .159, .039, "Metal", .037)
+            for s in (-1, 1):
+                piece.box(s*width*.414, direction*.096, .031, .152, .026, .056,
+                          "Chrome" if end == "F" else "Brake")
+            self.part("bumper_"+end, piece, (0, direction*(d.length/2-.018), .355))
+
     @staticmethod
     def race_lamp(side, y, color, z=.509):
         light = Mesh()
@@ -352,6 +366,7 @@ class Model:
             self.racer()
         else:
             self.standard()
+            self.bumpers()
         self.part("body", self.body)
         if self.lod == 2:
             self.merged.finish("body", True)

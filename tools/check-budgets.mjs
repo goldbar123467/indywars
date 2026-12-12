@@ -15,7 +15,21 @@ const castOnly = process.argv.includes('--cast-only')
 const base = castOnly ? '.cache/cast/' : 'public/assets/'
 const manifest = JSON.parse(readFileSync(base + 'manifest.json'))
 const roads = new Set(['coupe', 'sedan', 'taxi', 'suv', 'ccpd', 'pickup', 'truck', 'bus', 'racer'])
-const people = new Set(['player', 'npc1', 'npc2', 'npc3', 'npc4', 'npc5', 'npc6'])
+const people = new Set([
+  'player',
+  'npc1',
+  'npc2',
+  'npc3',
+  'npc4',
+  'npc5',
+  'npc6',
+  'kit',
+  'mags',
+  'nell',
+  'bea',
+  'victor',
+  'cass',
+])
 const clips = [
   'idle',
   'walk',
@@ -43,6 +57,8 @@ const clips = [
   'wave',
   'talk',
   'dance',
+  'vault',
+  'swim',
 ]
 const fx = new Set(['marker', 'ring', 'light_pool', 'skid', 'scorch', 'particle'])
 
@@ -106,7 +122,8 @@ async function checkModel(key, entry, level = 0) {
       'light_brake',
       'light_reverse',
     ]
-    if (key !== 'racer') required.push('hood', 'trunk', 'door_L', 'door_R', 'glass', 'interior')
+    if (key !== 'racer')
+      required.push('hood', 'trunk', 'door_L', 'door_R', 'glass', 'interior', 'bumper_F', 'bumper_R')
     if (key === 'ccpd') required.push('light_siren_B', 'light_siren_R')
     for (const n of required) assert(names.has(n), file + ' missing vehicle node ' + n)
   } else if (people.has(key)) {

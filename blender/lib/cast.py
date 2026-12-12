@@ -6,6 +6,7 @@ import bpy
 
 from lib.motion import animate
 from lib.shapes import Mesh, proxy
+from lib.wardrobe import ROLES, costume, hair
 
 
 @dataclass(frozen=True)
@@ -27,6 +28,12 @@ LOOKS = (
     Look("814634", "311f18", "eeb03d", "403434", "2a2e38", "curls", 1.06),
     Look("efbc90", "be8338", "455965", "323039", "d8ec5e", "hi_vis", 1.15),
     Look("ba7857", "4a2b1c", "b84351", "32577a", "65d2d5", "beanie", .91),
+    Look("a46042", "2c1819", "19868a", "1a6667", "f3c353", "kit", .92),
+    Look("ebac80", "e9c498", "cf322b", "ae2927", "fff8e6", "mags", .94),
+    Look("d89767", "713e5c", "86549a", "3b3555", "85d7c8", "nell", .89),
+    Look("83442e", "562c21", "93405b", "353247", "f9aa31", "bea", .96),
+    Look("bd805a", "473b36", "282e34", "292732", "deb362", "victor", 1.19),
+    Look("8e4f32", "241716", "258158", "314762", "f0e7c9", "cass", 1.09),
 )
 SIDES = ((-1, "L"), (1, "R"))
 
@@ -92,6 +99,8 @@ class Tailor:
             if look.style == "hi_vis":
                 for z in (1.151, 1.336):
                     self.form(0, 0, [(z, .212, .15), (z+.032, .212, .15)], look.accent)
+            if look.style in ROLES:
+                costume(self)
 
     def head(self):
         m, look = self.m, self.look
@@ -114,7 +123,6 @@ class Tailor:
                 self.form(0, .012, [(1.723, .124, .151), (1.734, .125, .153)], look.accent)
         if self.simple:
             return
-        m.box(0, .136, 1.605, .068, .011, .009, "733729")
         self.form(0, .144, [(1.636, .023, .018), (1.65, .021, .033),
                             (1.684, .013, .014)], look.skin, 10)
         for s, h in SIDES:
@@ -137,11 +145,16 @@ class Tailor:
                                      (1.716, .064, .067)], look.hair, 16)
         if look.style == "beanie":
             self.form(0, .011, [(1.716, .123, .152), (1.765, .126, .154)], look.coat)
+        if look.style in ROLES:
+            hair(self)
+        self.joint("jaw", (0, .017, 1.604), "head")
+        m.box(0, .142, 1.603, .069, .011, .011, "612e24")
+        m.box(0, .143, 1.607, .056, .011, .004, "ecdfcd")
 
     def arm(self, s, h):
         m, look = self.m, self.look
         self.joint("arm_"+h, (s*.209, 0, 1.405), "spine")
-        base = look.accent if look.style in ("varsity", "hi_vis") else look.coat
+        base = look.accent if look.style in ("varsity", "hi_vis", "cass") else look.coat
         self.form(s*.238, 0, [(1.096, .052, .063), (1.13, .069, .071),
                              (1.2, .068, .073), (1.333, .079, .091),
                              (1.402, .073, .085), (1.449, .055, .068),

@@ -2,8 +2,9 @@ import sharp from 'sharp'
 const root = 'blender/previews/'
 const rows = [
   ['coupe', 'sedan', 'ccpd', 'taxi', 'suv', 'pickup', 'bus', 'truck'],
-  ['racer', 'helicopter', 'player', 'npc1', 'npc2', 'npc3', 'npc4', 'npc5'],
-  ['npc6', 'cone', 'barrel', 'barricade', 'barrier', 'roadblock', 'ramp', 'fence'],
+  ['racer', 'helicopter', 'npc1', 'npc2', 'npc3', 'npc4', 'npc5', 'npc6'],
+  ['player', 'kit', 'mags', 'nell', 'bea', 'victor', 'cass', 'marker'],
+  ['cone', 'barrel', 'barricade', 'barrier', 'roadblock', 'ramp', 'fence', 'ring'],
   [
     'lamp_arch',
     'lamp_ornate',
@@ -16,8 +17,7 @@ const rows = [
   ],
   ['bench', 'trash', 'bike_rack', 'bollard', 'bus_shelter', 'planter', 'hydrant', 'mailbox'],
   ['tree_maple', 'tree_oak', 'tree_locust', 'tree_pine', 'corn', 'dumpster', 'ac_unit', 'basketball'],
-  ['picnic', 'picnic_umbrella', 'vending', 'marker', 'ring', 'light_pool', 'skid', 'scorch'],
-  ['particle'],
+  ['picnic', 'picnic_umbrella', 'vending', 'light_pool', 'skid', 'scorch', 'particle'],
 ]
 const size = 256
 const width = 8 * (size + 10) + 10
