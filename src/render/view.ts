@@ -97,8 +97,15 @@ export async function createView(canvas: HTMLCanvasElement, car: T.Group, query:
 
   const hooks: { camera?: () => void } = {}
   function draw(p: Pose, driver: Car, shot: Shot, orbit: number, dt: number, snap: boolean) {
+    state.title = shot === 'title'
     rig.update(p, driver, shot, orbit, dt, snap)
     hooks.camera?.()
+    const near = camera.position.y > 22 ? Math.max(1, Math.round(camera.position.y * 0.12)) : 0.26
+    if (camera.near !== near) {
+      camera.near = near
+      camera.updateProjectionMatrix()
+      world.refresh()
+    }
     decals(p, driver, snap, world.signals.clock.value)
     world.update(camera, shot)
     post.render()

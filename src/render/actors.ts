@@ -375,7 +375,7 @@ export class Actors {
     place(root, pose, 0.012 + car.elevation + car.bounce * 0.34 - Math.min(2, game.sinking * 0.79))
     root.rotation.x = car.pitch + Math.min(0.39, game.sinking * 0.18)
     root.rotation.z = car.roll
-    const light = (car.lights || night) && car.hp > 0
+    const light = (car.lights || night || this.view.state.title) && car.hp > 0
     const front = this.assets.manifest[this.model].colliders[0]?.min[2] ?? -2.35
     for (const lamp of this.headlights) {
       lamp.position.z = front - 0.18

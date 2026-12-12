@@ -129,6 +129,13 @@ export function citySurfaces(state: Graphics, s: Signals) {
   foliage.colorNode = mix(color.mul(s.leaves), snow, coverage.mul(0.9))
   const stone = new T.MeshStandardNodeMaterial({ roughness: 0.92 })
   stone.colorNode = mix(color, snow, coverage.mul(0.82))
+  // Monument Circle's lamps are part of the landmark mesh, unlike the road kit.
+  const circle = new T.MeshStandardNodeMaterial({ roughness: 0.86 })
+  circle.colorNode = stone.colorNode
+  const lanterns = smoothstep(47, 49, point.length())
+    .mul(smoothstep(0.91, 0.98, color.r))
+    .mul(smoothstep(0.3, 0.34, positionWorld.y.sub(6.5).abs()).oneMinus())
+  circle.emissiveNode = vec3(3, 1.98, 0.98).mul(lanterns).mul(s.night)
 
   const windows = new T.MeshStandardNodeMaterial({ roughness: 0.22, metalness: 0.34 })
   const facade = vec2(point.dot(normalWorldGeometry.zx.mul(vec2(-1, 1))), positionWorld.y)
@@ -140,7 +147,7 @@ export function citySurfaces(state: Graphics, s: Signals) {
   const mask = smoothstep(0.013, 0.046, float(0.46).sub(glass.x.max(glass.y)))
   const lit = smoothstep(occupied, occupied.add(0.087), s.lit).mul(mask)
   const warm = mix(vec3(0.71, 1, 1.29), vec3(1.62, 0.87, 0.36), fract(occupied.mul(54)))
-  windows.emissiveNode = warm.mul(lit)
+  windows.emissiveNode = warm.mul(lit).mul(0.59)
   windows.colorNode = color.mul(mask.mul(0.52).add(0.32))
   const neon = new T.MeshStandardNodeMaterial({ vertexColors: true })
   const flicker = s.clock.mul(11).floor().mul(2.7).add(point.x.mul(0.06).floor()).sin()
@@ -155,7 +162,7 @@ export function citySurfaces(state: Graphics, s: Signals) {
     Rooflines: stone,
     Buildings: stone,
     Streetscape: stone,
-    Circle: stone,
+    Circle: circle,
     Foliage: foliage,
     Roads: pavement,
     Windows: windows,
@@ -217,7 +224,13 @@ export function streetlights(scene: T.Scene, s: Signals) {
     matrix = new T.Matrix4()
   let posts: number[][] = []
   function lamps(list: number[][]) {
-    posts = list
+    posts = list.slice()
+    for (let i = 0; i < 28; i++) {
+      const angle = (Math.PI * 2 * i) / 28,
+        x = 46 * Math.cos(angle),
+        z = 46 * Math.sin(angle)
+      if (Math.abs(x) >= 10 && Math.abs(z) >= 8) posts.push([x * 1.08, z * 1.08])
+    }
     origin.x = Infinity
   }
   function update(camera: T.PerspectiveCamera, state: Graphics) {

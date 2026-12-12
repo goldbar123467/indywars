@@ -33,6 +33,7 @@ export function graphicsOptions(query: URLSearchParams, gpu: boolean) {
     pitch: 0,
     reduceMotion: false,
     photo: false,
+    title: false,
     radius: 52,
     dynamic: true,
     effects: {
@@ -58,6 +59,8 @@ export function graphicsOptions(query: URLSearchParams, gpu: boolean) {
 export type Graphics = ReturnType<typeof graphicsOptions>
 
 const lighting: Record<string, [number, string, string?]> = {
+  drive: [13.1, 'clear'],
+  title: [16.3, 'clear'],
   circle_noon: [12, 'clear'],
   circle_night_rain: [21.7, 'rain'],
   massave_dusk: [18.25, 'clear', 'fall'],

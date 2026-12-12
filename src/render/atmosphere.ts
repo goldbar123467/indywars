@@ -105,7 +105,7 @@ export function atmosphere(scene: T.Scene, renderer: T.WebGPURenderer, state: Gr
   const cover = uniform(0),
     flash = uniform(0)
   const nightSky = dusk.add(star.add(moon).mul(cover.oneMinus()))
-  const daylight = (sky.material.colorNode as T.Node<'vec4'>).rgb
+  const daylight = (sky.material.colorNode as T.Node<'vec4'>).rgb.mul(vec3(0.52, 0.64, 0.83)).min(3.8)
   const clouds = mix(vec3(0.36, 0.45, 0.56), vec3(0.04, 0.058, 0.123), s.night)
   const dome = mix(daylight, nightSky, s.night)
   sky.material.colorNode = vec4(mix(dome, clouds, cover.mul(0.68)).add(flash), 1)
@@ -113,7 +113,8 @@ export function atmosphere(scene: T.Scene, renderer: T.WebGPURenderer, state: Gr
   // Integrate an exponential density profile along the view ray. The uniform
   // background portion keeps distant rooftops in the same air as the street.
   const density = uniform(0.00118),
-    mist = uniform(new T.Color(0xc6d9f1))
+    mist = uniform(new T.Vector3()),
+    mistColor = new T.Color()
   const lowPoint = positionWorld.y.min(cameraPosition.y).max(0)
   const delta = positionWorld.y.sub(cameraPosition.y).abs().mul(0.017).max(0.0005)
   const layer = lowPoint.mul(-0.017).exp().mul(delta.negate().exp().oneMinus()).div(delta)
@@ -237,6 +238,7 @@ export function atmosphere(scene: T.Scene, renderer: T.WebGPURenderer, state: Gr
     sky.cloudCoverage.value = 0.29 + cover.value * 0.6
     sky.cloudDensity.value = 0.44 + cover.value * 0.42
     solar.set(Math.cos(theta), Math.max(0.025, altitude), 0.46).normalize()
+    if (state.title) solar.set(0.68, 0.83, 0.41).normalize()
     sky.sunPosition.value.copy(solar)
     moonAxis.value.set(-Math.cos(theta), Math.max(0.07, -altitude), -0.24).normalize()
     sun.target.position.set(
@@ -245,15 +247,19 @@ export function atmosphere(scene: T.Scene, renderer: T.WebGPURenderer, state: Gr
       Math.round(camera.position.z / 4) * 4,
     )
     sun.position.copy(sun.target.position).addScaledVector(day < 0.5 ? moonAxis.value : solar, 350)
-    sun.color.set(0xffeacf).lerp(tint.set(0xff9c50), warmth).lerp(tint.set(0x98bcff), night)
+    sun.color
+      .set(0xffeacf)
+      .lerp(tint.set(0xff9c50), state.title ? 0.69 : warmth)
+      .lerp(tint.set(0x98bcff), night)
     sun.intensity =
       (3.31 - 0.55 * warmth) * day * (1 - cover.value * 0.91) + night * 0.31 + flash.value * 3
     hemi.color.set(0xe1f0ff).lerp(tint.set(0xa1beff), night)
     hemi.groundColor.set(0xedd6c8).lerp(tint.set(0x8f80b9), night)
-    hemi.intensity = day * (1.18 + cover.value * 0.22) + night * 0.52 + flash.value * 2.9
-    scene.environmentIntensity = (0.43 - 0.21 * cover.value) * day + 0.48 * night
-    mist.value.set(0xc6dcef).lerp(tint.set(0xf6bc90), warmth).lerp(tint.set(0x34456a), night)
-    mist.value.lerp(tint.set(night > 0.5 ? 0x1d2a4e : 0x99aec4), cover.value * 0.84)
+    hemi.intensity = day * (1.28 + cover.value * 0.26) + night * 0.75 + flash.value * 2.9
+    scene.environmentIntensity = (state.title ? 0.19 : 0.1 + 0.025 * cover.value) * day + 0.65 * night
+    mistColor.set(0xc6dcef).lerp(tint.set(0xf6bc90), warmth).lerp(tint.set(0x34456a), night)
+    mistColor.lerp(tint.set(night > 0.5 ? 0x1d2a4e : 0x99aec4), cover.value * 0.84)
+    mist.value.set(mistColor.r, mistColor.g, mistColor.b)
     density.value = state.effects.fog
       ? shot === 'mile_square'
         ? 0.00034
@@ -261,7 +267,7 @@ export function atmosphere(scene: T.Scene, renderer: T.WebGPURenderer, state: Gr
           ? 0.00091
           : haze
       : 0
-    const probeKey = [Math.round(hour * 5), weather, season].join('/')
+    const probeKey = [Math.round(hour * 5), weather, season, state.title].join('/')
     if (lastProbe !== probeKey) {
       probe.update(renderer, probeScene)
       lastProbe = probeKey

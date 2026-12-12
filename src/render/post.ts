@@ -142,7 +142,11 @@ export async function postProcessing(
   // SSR samples the normal texture at multiple UVs. Do not swizzle the texture before passing it.
   const reflections = ssr(color, depth, normal as unknown as T.Node<'vec3'>, {
     camera,
-    metalnessNode: smoothstep(0.12, 0.53, normal.a).oneMinus().mul(0.38),
+    roughnessNode: normal.a,
+    metalnessNode: smoothstep(0.12, 0.53, normal.a)
+      .oneMinus()
+      .mul(smoothstep(0.026, 0.075, normal.a))
+      .mul(s.rain.mul(0.23).add(0.16)),
   })
   reflections.resolutionScale = 0.5
   reflections.quality.value = 0.42
@@ -150,13 +154,13 @@ export async function postProcessing(
   reflections.maxDistance.value = 78
   const strength = uniform(0.24)
   const highPass = bloom(
-    vec4(glow.rgb.mul(0.91).add(color.rgb.sub(1.2).max(0).mul(0.48)), 1),
+    vec4(glow.rgb.mul(0.85).add(color.rgb.sub(1.45).max(0).mul(0.22)).min(3.6), 1),
     strength,
     0.39,
     0.68,
   )
   highPass.setResolutionScale(0.5)
-  const lightBloom = bloom(plain.getTextureNode(), strength, 0.41, 1.18)
+  const lightBloom = bloom(plain.getTextureNode().min(3.4), strength, 0.41, 1.4)
   lightBloom.setResolutionScale(0.5)
   const exposure = uniform(1),
     focus = uniform(8),
@@ -184,10 +188,10 @@ export async function postProcessing(
     if (e.ssr) rgb = rgb.add(reflections.rgb)
     const glare = rich ? highPass : lightBloom
     if (e.bloom) rgb = rgb.add(glare.rgb)
-    let image: T.Node<'vec4'> = vec4(rgb, 1)
+    let image: T.Node = vec4(rgb, 1)
     if (e.aa) {
       const combined = own(rtt(image))
-      image = own(fxaa(combined)) as T.Node<'vec4'>
+      image = own(fxaa(combined))
     }
     if (blur) {
       const input = own(rtt(image))
@@ -197,7 +201,7 @@ export async function postProcessing(
     if (focusPass) {
       const input = own(rtt(image))
       input.name = blur ? 'motionBlur' : e.aa ? 'aa' : 'composite'
-      image = own(dof(input, beauty.getViewZNode(), focus, float(2.6), aperture)) as T.Node<'vec4'>
+      image = own(dof(input, beauty.getViewZNode(), focus, float(2.6), aperture))
     }
     const pick = own(convertToTexture(image))
     pick.name = blur ? 'motionBlur' : e.aa ? 'aa' : 'composite'
@@ -219,7 +223,9 @@ export async function postProcessing(
       .add(vec2(vhs.mul(0.0038), 0))
     const hdr = vec3(pick.sample(at.add(shift)).r, pick.sample(at).g, pick.sample(at.sub(shift)).b)
     const mapped = renderOutput(vec4(hdr.mul(exposure), 1), renderer.toneMapping, T.SRGBColorSpace)
-    let display = e.lut ? (own(lut3D(mapped, lut, grade.size, 1)) as T.Node<'vec4'>).rgb : mapped.rgb
+    let display = e.lut
+      ? (own(lut3D(mapped, lut, grade.size, 1)) as unknown as T.Node<'vec4'>).rgb
+      : mapped.rgb
     if (e.vignette) display = display.mul(radius.mul(0.47).oneMinus())
     const speck = fract(st.mul(pixels).floor().dot(vec2(19.11, 89.73)).add(s.clock).sin().mul(43758.54))
     if (e.grain) display = display.add(speck.sub(0.5).mul(grain))
@@ -271,13 +277,13 @@ export async function postProcessing(
         .catch(() => console.warn('Could not load grade', look))
     }
     renderer.getDrawingBufferSize(pixels.value)
-    strength.value = look === 'Mass Ave Neon' ? 0.55 : look === 'Golden Hour Hoosier' ? 0.38 : 0.21
+    strength.value = look === 'Mass Ave Neon' ? 0.28 : look === 'Golden Hour Hoosier' ? 0.175 : 0.11
     edge.value = look === 'Race Day' ? 0.52 : 0.22
     vhs.value = look === "VHS '96" ? 1 : 0
     grain.value = state.grain * 0.084 + vhs.value * 0.038
     focus.value = state.focus
     aperture.value = state.aperture * 2.6
-    exposure.value = state.exposure
+    exposure.value = state.exposure * 0.82
     borders.value = state.photo && state.borders ? 1 : 0
     pipeline.render()
     if (timestamps) timer.measure(renderer, state)
