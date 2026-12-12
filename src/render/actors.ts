@@ -1,11 +1,11 @@
 import * as T from 'three/webgpu'
-import { mix, positionLocal, smoothstep, uniform, uv, vec3, vertexColor } from 'three/tsl'
+import { color, mix, positionGeometry, smoothstep, uniform, uv, vec3, vertexColor } from 'three/tsl'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
 import type { GLTF } from 'three/addons/loaders/GLTFLoader.js'
 import type { Game } from '../gameplay/game'
 import { mixPose, wrap, type Pose } from '../gameplay/drive'
 import type { Assets } from '../world/assets'
-import { dist } from '../world/graph'
+import { Vehicle, rigShadows, surface, type EffectPiece } from '../world/streaming/vehicle'
 import type { Model } from '../physics/car'
 import type { View } from './view'
 
@@ -13,30 +13,25 @@ function place(node: T.Object3D, p: Pose, y = 0.015) {
   node.position.set(p.x, y, p.z)
   node.rotation.set(0, p.yaw, 0, 'YXZ')
 }
-function rigShadows(root: T.Object3D) {
-  root.traverse((obj) => {
-    if (obj.name.startsWith('COL_')) obj.visible = false
-    if (obj instanceof T.Mesh) {
-      obj.castShadow = obj.receiveShadow = true
-      if (obj instanceof T.SkinnedMesh) obj.frustumCulled = false
-    }
-  })
-}
-function surface(base: T.MeshStandardMaterial) {
-  const shader = new T.MeshStandardNodeMaterial({
-    color: base.color,
-    roughness: base.roughness,
-    metalness: base.metalness,
-    vertexColors: base.vertexColors,
-    emissive: base.emissive,
-    emissiveIntensity: base.emissiveIntensity,
-    transparent: base.transparent,
-    opacity: base.opacity,
-    depthWrite: !base.transparent,
-    side: base.side,
-  })
-  shader.name = base.name
-  return shader
+// All CC_actor skins use the same vertex-painted surface. Three resolves
+// both this uniform and the skeleton for the mesh currently being drawn.
+const clothing = uniform(new T.Vector4()).onObjectUpdate(({ object }) => object!.userData.clothing)
+let skinMaterial: T.MeshStandardNodeMaterial | undefined
+function dressed(base: T.MeshStandardMaterial) {
+  if (!skinMaterial) {
+    skinMaterial = surface(base)
+    // Select the jacket in the bind pose, even while sitting or lying down.
+    const height = positionGeometry.y
+    const torso = smoothstep(0.96, 1.03, height).mul(smoothstep(1.44, 1.5, height).oneMinus())
+    const fabric = vertexColor().rgb
+    const tinted = fabric.mul(mix(vec3(1), clothing.rgb, torso.mul(clothing.w.oneMinus())))
+    // Replace just the player's orange fabric from cast.py. Multiplying
+    // blue by orange makes it almost black and also stains the white trim.
+    const orange = smoothstep(0.002, 0.012, fabric.sub(color(0xe9471d)).length()).oneMinus()
+    skinMaterial.vertexColors = false
+    skinMaterial.colorNode = mix(tinted, clothing.rgb, orange.mul(clothing.w))
+  }
+  return skinMaterial
 }
 
 const single = new Set([
@@ -55,20 +50,25 @@ class Performer {
   mixer: T.AnimationMixer
   active?: T.AnimationAction
   elapsed = 0
-  tint = uniform(new T.Vector3(1, 1, 1))
+  readonly tint = new T.Vector4(1, 1, 1, 0)
   constructor(private source: GLTF) {
     this.root = clone(source.scene)
     rigShadows(this.root)
     this.root.traverseVisible((obj) => {
       if (!(obj instanceof T.SkinnedMesh) || Array.isArray(obj.material)) return
-      const mat = surface(obj.material as T.MeshStandardMaterial)
-      const torso = smoothstep(0.75, 0.91, positionLocal.y).mul(
-        smoothstep(1.28, 1.46, positionLocal.y).oneMinus(),
-      )
-      mat.colorNode = mix(vec3(1), this.tint, torso)
-      obj.material = mat
+      obj.userData.clothing = this.tint
+      obj.material = dressed(obj.material as T.MeshStandardMaterial)
+      // Cover the full animation envelope, including knockdown. This also
+      // avoids computing a new skinned vertex bound during frustum tests.
+      obj.boundingSphere = new T.Sphere(new T.Vector3(0, 0.85, 0), 2.25)
+      obj.frustumCulled = true
     })
     this.mixer = new T.AnimationMixer(this.root)
+  }
+  recycle() {
+    this.mixer.stopAllAction()
+    this.active = undefined
+    this.elapsed = 0
   }
   animate(name: string, dt: number, rate = 1, interval = 0, normalized?: number) {
     this.elapsed += dt
@@ -81,7 +81,7 @@ class Performer {
       next.clampWhenFinished = once
       if (this.active) next.crossFadeFrom(this.active, 0.106, false)
       this.active = next
-    } else if (interval > this.elapsed) return
+    } else if (interval > this.elapsed || (this.elapsed === 0 && normalized === undefined)) return
     this.active.timeScale = rate
     this.active.paused = normalized !== undefined
     if (normalized !== undefined) this.active.time = this.active.getClip().duration * normalized
@@ -90,146 +90,8 @@ class Performer {
   }
 }
 
-type EffectPiece = { node: T.Object3D; velocity: T.Vector3; age: number }
-class Vehicle {
-  readonly root: T.Group
-  readonly wheel: T.Object3D[] = []
-  readonly door: Partial<Record<'L' | 'R', T.Object3D>> = {}
-  readonly seat: T.Vector3
-  readonly exits: Record<'L' | 'R', T.Vector3>
-  readonly lamps = new Map<string, T.MeshStandardNodeMaterial>()
-  private tint = uniform(new T.Color(0xffffff))
-  private dent = uniform(0)
-  private damageSide = uniform(1)
-  private paint?: T.MeshStandardNodeMaterial
-  private stock = new T.Color()
-  private fractured = new Set<T.Object3D>()
-  spin = 0
-  constructor(source: T.Group, hero = false) {
-    const root = (this.root = source.clone())
-    rigShadows(root)
-    const pos = (name: string, x: number, y: number, z: number) =>
-      root.getObjectByName(name)?.position.clone() ?? new T.Vector3(x, y, z)
-    this.seat = pos('seat_driver', -0.41, 0.52, 0.05)
-    this.exits = { L: pos('exit_L', -1.84, 0, 0), R: pos('exit_R', 1.84, 0, 0) }
-    const materials = new Map<string, T.MeshStandardNodeMaterial>()
-    const nose = positionLocal.z.negate().sub(1.18).max(0)
-    const offset = positionLocal.x.sub(this.damageSide.mul(0.42))
-    const impact = smoothstep(0.15, 1.68, offset.abs()).oneMinus().mul(this.dent).mul(nose)
-    const wrinkle = positionLocal.x.mul(19).sin().mul(0.064).add(0.092)
-    const modified = positionLocal.add(vec3(0, impact.mul(wrinkle), impact.mul(0.332)))
-    root.traverseVisible((obj) => {
-      if (!(obj instanceof T.Mesh) || Array.isArray(obj.material)) return
-      const input = obj.material as T.MeshStandardMaterial
-      const key =
-        input.name +
-        (hero && (obj.name === 'body' || obj.parent?.name === 'body')
-          ? '_panel'
-          : hero && obj.name.startsWith('wheel_')
-            ? '_wheel'
-            : '')
-      let shader = materials.get(key)
-      if (!shader) {
-        shader = surface(input)
-        if (input.name === 'CC_Paint') {
-          this.paint = shader
-          this.stock.copy(shader.color)
-          shader.metalness = 0.32
-        }
-        if (key.endsWith('_panel')) shader.positionNode = modified
-        if (input.name.startsWith('EMIS_')) this.lamps.set(input.name, shader)
-        if (hero && obj.name.startsWith('wheel_')) {
-          const tint = mix(
-            vec3(1),
-            this.tint,
-            smoothstep(0.19, 0.264, positionLocal.yz.length()).oneMinus(),
-          )
-          shader.colorNode = tint.mul(vertexColor().rgb)
-          shader.vertexColors = false
-        }
-        materials.set(key, shader)
-      }
-      obj.material = shader
-    })
-    for (const name of ['FL', 'FR', 'RL', 'RR']) {
-      const wheel = root.getObjectByName('wheel_' + name)
-      if (wheel) this.wheel.push(wheel)
-    }
-    for (const side of ['L', 'R'] as const) this.door[side] = root.getObjectByName('door_' + side)
-  }
-  style(color: string, rims: string) {
-    const paint = color ? this.paint?.color.set(color) : this.paint?.color.copy(this.stock)
-    if (paint)
-      this.root.getObjectByName('body')?.traverse((obj) => {
-        if (obj instanceof T.Mesh && obj.material.name === 'CC_Paint') obj.material.color.copy(paint)
-      })
-    this.tint.value.set(rims || '#ffffff')
-  }
-  animate(spin: number, steer: number, light: boolean, stop: boolean, reverse: boolean, siren: number) {
-    for (let i = 0; i < this.wheel.length; i++)
-      this.wheel[i].rotation.set(spin, i < 2 ? steer : 0, 0, 'YXZ')
-    for (const [name, material] of this.lamps) {
-      material.emissiveIntensity =
-        name === 'EMIS_head'
-          ? light
-            ? 3.65
-            : 0
-          : name === 'EMIS_tail'
-            ? stop
-              ? 4.2
-              : light
-                ? 0.86
-                : 0.14
-            : name === 'EMIS_reverse'
-              ? reverse
-                ? 2.9
-                : 0
-              : name === 'EMIS_siren_R'
-                ? siren < 0
-                  ? 6
-                  : 0
-                : name === 'EMIS_siren_B'
-                  ? siren > 0
-                    ? 6
-                    : 0
-                  : 0
-    }
-  }
-  damage(hp: number, side: number, pieces: EffectPiece[], scene: T.Scene) {
-    if (hp > 98) {
-      this.dent.value = 0
-      this.fractured.clear()
-    }
-    if (hp < 80 && !this.dent.value) this.damageSide.value = Math.sign(side) || 1
-    this.dent.value = T.MathUtils.clamp((82 - hp) / 72, 0, 1)
-    const hood = this.root.getObjectByName('hood'),
-      trunk = this.root.getObjectByName('trunk')
-    if (hood) hood.rotation.x = this.dent.value * 0.174
-    if (trunk) trunk.rotation.x = -this.dent.value * 0.079
-    const parts = [
-      this.root.getObjectByName('bumper_F'),
-      this.root.getObjectByName('bumper_R'),
-      hood,
-      this.door.R,
-    ]
-    for (const [i, part] of parts.entries()) {
-      if (!part) continue
-      part.visible = hp >= [43, 26, 20, 15][i]
-      if (!part.visible && !this.fractured.has(part)) {
-        this.fractured.add(part)
-        const node = part.clone()
-        node.visible = true
-        part.updateWorldMatrix(true, false)
-        part.matrixWorld.decompose(node.position, node.quaternion, node.scale)
-        scene.add(node)
-        const velocity = new T.Vector3(part === hood ? -2 : 3, 4.1, i === 0 ? -3 : 2).applyQuaternion(
-          node.quaternion,
-        )
-        pieces.push({ node, age: 0, velocity })
-      }
-    }
-  }
-}
+const paints = [0xffffff, 0xf5af86, 0xb0c4de, 0xc1ccd1, 0xefdbbf].map((hex) => new T.Color(hex))
+const neutral = new T.Color(0xfafafa)
 
 // Keep far pedestrians and city traffic in a small number of draw calls.
 function instances(scene: T.Scene, asset: GLTF) {
@@ -296,7 +158,16 @@ export class Actors {
   private beams: T.InstancedMesh
   private shadows: T.InstancedMesh
   private temp = new T.Object3D()
-  private tone = new T.Color()
+  private shirt = ''
+  private frustum = new T.Frustum()
+  private projection = new T.Matrix4()
+  private bounds = new T.Sphere()
+  private epoch = -1
+  private cull = false
+  private candidates: { id: number; distance: number }[] = []
+  private visible: { id: number; distance: number }[] = []
+  private seen = new Set<number>()
+  private loading = 0
   private loads = 0
   private look = ''
   private target?: Vehicle
@@ -339,19 +210,34 @@ export class Actors {
   private asset(name: string, level: number, urgent = false) {
     const key = name + '/' + level
     const result = this.cache.get(key)
-    if (!result && !this.requests.has(key) && (urgent || this.loads < 2) && this.assets.manifest[name]) {
+    if (
+      !result &&
+      !this.requests.has(key) &&
+      (urgent || (this.loads < 2 && this.loading < 2)) &&
+      this.assets.manifest[name]
+    ) {
       this.requests.add(key)
       this.loads++
+      this.loading++
       void this.assets
         .load(name, level)
         .then((data) => this.cache.set(key, data))
         .catch((error) => console.warn('Visual unavailable', name, error))
+        .finally(() => {
+          this.loading--
+        })
     }
     return result
   }
   private syncHero(alpha: number, dt: number, night: boolean, flash: number) {
     const { game, root } = this
     const { car, walker, transition, transitionT, driving, side } = game
+    const shirt = game.progress.shirt || ''
+    if (shirt !== this.shirt) {
+      const tint = new T.Color(shirt || '#ffffff')
+      this.player.tint.set(tint.r, tint.g, tint.b, shirt ? 1 : 0)
+      this.shirt = shirt
+    }
     if (this.model !== car.model) {
       const next = this.asset(car.model, 0, true)
       if (next) {
@@ -451,30 +337,51 @@ export class Actors {
     this.temp.scale.setScalar(ped ? 0.96 + ((id * 13) % 11) * 0.008 : 1)
     this.temp.updateMatrix()
     batch.setMatrixAt(batch.count, this.temp.matrix)
-    const tint = ped ? 0xfafafa : [0xffffff, 0xf5af86, 0xb0c4de, 0xc1ccd1, 0xefdbbf][id % 5]
-    batch.setColorAt(batch.count, this.tone.set(tint))
+    batch.setColorAt(batch.count, ped ? neutral : paints[id % paints.length])
     batch.count++
+  }
+  // The camera follows the player after sync. Leave room around its last
+  // frustum for one frame of motion, nearby shadows and headlight cones.
+  // Reuse the rows and compute distance once per actor, before sorting.
+  private select(rows: ReadonlyMap<number, { p: Pose }>, radius: number) {
+    const eye = this.view.camera.position
+    const list = this.visible
+    list.length = 0
+    rows.forEach(({ p }, id) => {
+      const distance = Math.sqrt((eye.x - p.x) ** 2 + (eye.z - p.z) ** 2 + (eye.y - 1) ** 2)
+      this.bounds.center.set(p.x, 1, p.z)
+      this.bounds.radius = radius + distance * 0.15
+      if (this.cull && !this.frustum.intersectsSphere(this.bounds)) return
+      const row = (this.candidates[list.length] ??= { id, distance })
+      row.id = id
+      row.distance = distance
+      list.push(row)
+    })
+    return list.sort((a, b) => a.distance - b.distance)
   }
   private pedestrians(alpha: number, dt: number, low: boolean) {
     const { pop } = this.game
-    const seen = new Set<number>()
-    const eye = this.view.camera.position
-    const people = [...pop.people.rows].sort((a, b) => dist(eye, a[1].p) - dist(eye, b[1].p))
-    for (const [id, ped] of people) {
-      const p = mixPose(ped.prev, ped.p, (alpha + (pop.tickNo % 2 ? 0 : 1)) * 0.5)
+    const seen = this.seen
+    seen.clear()
+    const t = (alpha + (pop.tickNo % 2 ? 0 : 1)) * 0.5
+    let created = 0
+    for (const { id, distance: d } of this.select(pop.people.rows, 5)) {
+      const ped = pop.people.rows.get(id)!
+      const p = mixPose(ped.prev, ped.p, t)
       this.shadow(p)
-      const d = dist(this.view.camera.position, p)
       const near = d < (low ? 21 : 48) && seen.size < (low ? 5 : 17)
-      const data = near ? this.asset(ped.skin, 0) : undefined
+      let current = this.walkers.get(id)
+      const pool = this.extras.get(ped.skin)
+      const data = near && (current || pool?.length || created < 2) ? this.asset(ped.skin, 0) : undefined
       if (!data) {
         this.batch(ped.skin, p, id, true)
         continue
       }
       seen.add(id)
-      let current = this.walkers.get(id)
       if (!current) {
-        const rig = this.extras.get(ped.skin)?.pop() ?? new Performer(data)
-        rig.tint.value.set(0.71 + 0.54 * ped.offset, 1.19 - 0.38 * ped.offset, 0.77 + (id % 7) * 0.077)
+        if (!pool?.length) created++
+        const rig = pool?.pop() ?? new Performer(data)
+        rig.tint.set(0.71 + 0.54 * ped.offset, 1.19 - 0.38 * ped.offset, 0.77 + (id % 7) * 0.077, 0)
         this.view.scene.add(rig.root)
         current = { skin: ped.skin, rig }
         this.walkers.set(id, current)
@@ -482,11 +389,17 @@ export class Actors {
       const { rig } = current
       place(rig.root, p, 0.008)
       rig.root.scale.setScalar(0.96 + ((id * 13) % 11) * 0.008)
-      rig.animate(ped.state, dt, ped.state === 'walk' ? ped.speed / 1.4 : 1, d < 18 ? 0 : 1 / 12)
+      rig.animate(
+        ped.state,
+        dt,
+        ped.state === 'walk' ? ped.speed / 1.4 : 1,
+        d < 18 ? 0 : d < 30 ? 1 / 24 : 1 / 12,
+      )
     }
     for (const [id, { rig, skin }] of this.walkers) {
       if (seen.has(id)) continue
       rig.root.removeFromParent()
+      rig.recycle()
       const pool = this.extras.get(skin) ?? []
       pool.push(rig)
       this.extras.set(skin, pool)
@@ -495,21 +408,23 @@ export class Actors {
   }
   private fleet(alpha: number, dt: number, low: boolean, night: boolean, flash: number) {
     const { pop, target } = this.game
-    const seen = new Set<number>()
+    const seen = this.seen
+    seen.clear()
     this.beams.count = 0
-    const eye = this.view.camera.position
-    const cars = [...pop.cars.rows].sort((a, b) => dist(eye, a[1].p) - dist(eye, b[1].p))
-    for (const [id, v] of cars) {
+    let created = false
+    for (const { id, distance: d } of this.select(pop.cars.rows, night ? 15 : 9)) {
+      const v = pop.cars.rows.get(id)!
       const p = mixPose(v.prev, v.p, alpha)
       this.shadow(p, v.kind)
-      const d = dist(this.view.camera.position, p)
       const near = (d < (low ? 12 : 29) || (v.police && d < 64)) && seen.size < (low ? 2 : 6)
-      const data = near ? this.asset(v.kind, 1) : undefined
+      let current = this.traffic.get(id)
+      const pool = this.pool.get(v.kind)
+      const data = near && (current || pool?.length || !created) ? this.asset(v.kind, 1) : undefined
       if (data) {
         seen.add(id)
-        let current = this.traffic.get(id)
         if (!current) {
-          const car = this.pool.get(v.kind)?.pop() ?? new Vehicle(data.scene)
+          if (!pool?.length) created = true
+          const car = pool?.pop() ?? new Vehicle(data.scene)
           this.view.scene.add(car.root)
           current = { kind: v.kind, car }
           this.traffic.set(id, current)
@@ -541,7 +456,7 @@ export class Actors {
       }
     }
     this.beams.visible = this.beams.count > 0
-    this.beams.instanceMatrix.needsUpdate = true
+    if (this.beams.visible) this.beams.instanceMatrix.needsUpdate = true
     for (const [id, { car, kind }] of this.traffic) {
       if (seen.has(id)) continue
       car.root.removeFromParent()
@@ -599,6 +514,11 @@ export class Actors {
     const { hour, weather } = this.view.state
     const night = hour < 6.4 || hour > 17.8 || weather === 'thunderstorm' || weather === 'fog'
     const flash = this.game.reduce ? 1 : Math.sign(Math.sin(this.game.pop.time * 18))
+    const camera = this.view.camera
+    this.cull = this.epoch === this.game.epoch && this.player.root.visible && !this.view.state.photo
+    this.epoch = this.game.epoch
+    this.projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
+    this.frustum.setFromProjectionMatrix(this.projection, camera.coordinateSystem, camera.reversedDepth)
     this.loads = 0
     this.shadows.count = 0
     for (const batch of this.batches.values()) batch.count = 0
@@ -609,6 +529,7 @@ export class Actors {
     this.shadows.instanceMatrix.needsUpdate = true
     for (const batch of this.batches.values()) {
       batch.visible = batch.count > 0
+      if (!batch.visible) continue
       batch.instanceMatrix.needsUpdate = true
       if (batch.instanceColor) batch.instanceColor.needsUpdate = true
     }
