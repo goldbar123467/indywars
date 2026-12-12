@@ -1,0 +1,90 @@
+{
+  "attribution": "© OpenStreetMap contributors (ODbL) · Microsoft Global ML Building Footprints (CDLA Permissive 2.0)",
+  "license": "ODbL-1.0",
+  "copyright": "https://www.openstreetmap.org/copyright",
+  "sources": {
+    "osm": {
+      "url": "https://download.geofabrik.de/north-america/us/indiana/indiana-261211.osm.pbf",
+      "sha256": "19579db63b53fba0fa3d8f172ae44a91b206ca9bc254d414a51a8d5619bc3364"
+    },
+    "microsoft": {
+      "url": "https://github.com/microsoft/GlobalMLBuildingFootprints",
+      "release": "2026-11-12",
+      "quadkeys": [
+        "032000103",
+        "032000121"
+      ],
+      "license": "CDLA-Permissive-2.0.txt"
+    }
+  },
+  "region": {
+    "exclude": [
+      [
+        -2080,
+        -2040,
+        2190,
+        2190
+      ],
+      [
+        -8040,
+        -4610,
+        -5460,
+        -1380
+      ],
+      [
+        345,
+        -12280,
+        2320,
+        -10150
+      ],
+      [
+        -14040,
+        -13520,
+        -10070,
+        -7930
+      ]
+    ],
+    "projection": "x=(lon+86.158043)*111320*Math.cos(39.768522*Math.PI/180); z=(39.768522-lat)*111132",
+    "extent": [
+      39.63,
+      -86.34,
+      39.93,
+      -85.94
+    ],
+    "landuseY": -0.19,
+    "groundY": -0.28,
+    "roadY": 0,
+    "waterY": -0.15,
+    "buildingBaseY": -0.28,
+    "tileSize": 1600,
+    "chunkSize": 400
+  },
+  "layers": {
+    "buildings": [
+      {
+        "file": "buildings.0.ndjson.gz",
+        "sha256": "f591c355d00c602205e1ea9aa702537263ba46653fdda7c4398068353d81b9b0"
+      },
+      {
+        "file": "buildings.1.ndjson.gz",
+        "sha256": "13c9fc7df225d083d14b557352a1dc3b26bccb55744059a0751656cada091086"
+      },
+      {
+        "file": "buildings.2.ndjson.gz",
+        "sha256": "3e65cb004b5c50913de80301e7193a74116390769db2ae8a356efce34224e4bf"
+      }
+    ],
+    "landuse": [
+      {
+        "file": "landuse.0.ndjson.gz",
+        "sha256": "71908006c2e9fef45b1b90514461296f26af770d9b6ef965c601cc453fc0d2aa"
+      }
+    ],
+    "parks": [
+      {
+        "file": "parks.0.ndjson.gz",
+        "sha256": "f4341a35b0b1b494bbaff59b160a857203c8a36f70742b04bf8a46cdb04c6f80"
+      }
+    ]
+  }
+}
