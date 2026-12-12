@@ -1,0 +1,100 @@
+{
+  "rooms": [
+    {
+      "kind": "bank",
+      "clerk": [
+        0,
+        -8.12,
+        3.141592653589793
+      ],
+      "till": [
+        0,
+        -6.07
+      ],
+      "guests": [
+        [
+          -2.84,
+          -5.931,
+          0.07
+        ],
+        [
+          3.674,
+          -3.611,
+          -1.5707963267948966
+        ]
+      ],
+      "obstacles": [
+        [
+          -4.715,
+          -7.919,
+          4.715,
+          -6.655
+        ],
+        [
+          -5.97,
+          -10,
+          5.97,
+          -8.923
+        ],
+        [
+          -6,
+          -6.6,
+          -4.699,
+          -0.71
+        ],
+        [
+          4.699,
+          -6.6,
+          6,
+          -0.71
+        ]
+      ],
+      "file": "lobby.5595f5a75adb.glb"
+    }
+  ],
+  "tiles": [
+    {
+      "key": "branches",
+      "file": "branches.58b620e652f4.glb",
+      "bounds": [
+        -86,
+        -129,
+        35,
+        181
+      ],
+      "bytes": 102368
+    }
+  ],
+  "shops": [
+    {
+      "id": "switchyard-court",
+      "kind": "bank",
+      "name": "Switchyard Savings",
+      "x": -78.332,
+      "z": 94.007,
+      "yaw": -0.03306682321575498,
+      "width": 13.5
+    },
+    {
+      "id": "switchyard-meridian",
+      "kind": "bank",
+      "name": "Switchyard Savings",
+      "x": 17.163,
+      "z": -121.75,
+      "yaw": -1.599059308913579,
+      "width": 13.5
+    },
+    {
+      "id": "switchyard-washington",
+      "kind": "bank",
+      "name": "Switchyard Savings",
+      "x": 27.556,
+      "z": 179.773,
+      "yaw": 3.1102818489581803,
+      "width": 13.5
+    }
+  ],
+  "source": "map.a0f874339320.json.gz",
+  "attribution": "© OpenStreetMap contributors",
+  "license": "ODbL-1.0"
+}
