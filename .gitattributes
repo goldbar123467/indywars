@@ -1,0 +1,5 @@
+* text=auto eol=lf
+docs/MASTER_PROMPT.md -text
+*.glb binary
+*.png binary
+*.woff2 binary

@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.cache/
+*.blend[0-9]*
+__pycache__/
+*.pyc
+data/osm/*.gz
+test-results/
+playwright-report/
+.env*
+!.env.example
+*.log
+.vscode/
