@@ -1,5 +1,7 @@
 """District-specific building detail layered over resident shells."""
+import json
 from math import hypot
+from pathlib import Path
 
 from assets.city.lib.common import (
     DARK, GOLD, STONE, TEAL, WHITE, Wall, district, edges, polygon, segment,
@@ -8,6 +10,17 @@ from assets.city.lib.common import (
 SHOPS = ('PIE SQUARED', 'HUSH', 'SUGAR', 'PORK AUTHORITY', 'SWITCHYARD',
          'NOODLE', 'WLOP', 'LOCAL', 'HOOSIER', 'GRIND', 'JUNCTION', 'ACE TIRES')
 AWNINGS = ['aa3d25','87384f','29465b','14716d','295151','393b45','da672b']
+
+
+def shop_fronts() -> set[tuple[int, int]]:
+    """Reserved OSM building / CCW edge pairs for the custom shop layer."""
+    path = Path(__file__).resolve().parents[4] / '.cache/shops/fronts.json'
+    if not path.exists():
+        return set()
+    return {(building, edge) for building, edge in json.loads(path.read_text(encoding='utf8'))}
+
+
+SHOP_FRONTS = shop_fronts()
 
 
 def prominence(x, y):
@@ -88,7 +101,8 @@ def highrise(layers, ring, key, h, near):
         if d<2.2:
             continue
         wall.panel(masonry,0,d,h-0.35,h+0.09,trim,0.13)
-        if h>5 and d>4:
+        reserved = (key,edge) in SHOP_FRONTS
+        if not reserved and h>5 and d>4:
             shop(layers,wall,key+edge,near)
         if h<6.8 or d<3:
             continue
@@ -104,7 +118,7 @@ def highrise(layers, ring, key, h, near):
         for u in range(3,int(d)-1,3 if near else 5):
             w = 0.26 if tower else 0.82
             wall.panel(masonry,u,u+w,4.63,h-0.26,trim if tower else 'aa8b75',0.19)
-        if tower:
+        if tower and not reserved:
             wall.panel(masonry,0,d,4.32,4.68,WHITE,0.23)
             if near and d>10:
                 for u in range(1,int(d),7):

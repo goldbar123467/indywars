@@ -2019,9 +2019,9 @@
     ]
   },
   "detail_center": {
-    "file": "detail_center.4b8f619f7126.glb",
-    "bytes": 4799060,
-    "tris": 255561,
+    "file": "detail_center.f5d3db8566fc.glb",
+    "bytes": 4780284,
+    "tris": 254391,
     "bounds": {
       "min": [
         -733.8893432617188,
@@ -2038,16 +2038,16 @@
     "lods": [
       {
         "level": 0,
-        "file": "detail_center.4b8f619f7126.glb",
-        "bytes": 4799060,
-        "tris": 255561
+        "file": "detail_center.f5d3db8566fc.glb",
+        "bytes": 4780284,
+        "tris": 254391
       }
     ]
   },
   "detail_east": {
-    "file": "detail_east.a3192d1eeae5.glb",
-    "bytes": 8356900,
-    "tris": 389030,
+    "file": "detail_east.454028e14c0f.glb",
+    "bytes": 8364868,
+    "tris": 389028,
     "bounds": {
       "min": [
         -20.990524291992188,
@@ -2064,9 +2064,9 @@
     "lods": [
       {
         "level": 0,
-        "file": "detail_east.a3192d1eeae5.glb",
-        "bytes": 8356900,
-        "tris": 389030
+        "file": "detail_east.454028e14c0f.glb",
+        "bytes": 8364868,
+        "tris": 389028
       }
     ]
   },
@@ -2097,9 +2097,9 @@
     ]
   },
   "detail_ripple": {
-    "file": "detail_ripple.a157a1a9e669.glb",
-    "bytes": 4336144,
-    "tris": 203047,
+    "file": "detail_ripple.87d0f7cbfeea.glb",
+    "bytes": 4318036,
+    "tris": 201763,
     "bounds": {
       "min": [
         312.7967529296875,
@@ -2116,16 +2116,16 @@
     "lods": [
       {
         "level": 0,
-        "file": "detail_ripple.a157a1a9e669.glb",
-        "bytes": 4336144,
-        "tris": 203047
+        "file": "detail_ripple.87d0f7cbfeea.glb",
+        "bytes": 4318036,
+        "tris": 201763
       }
     ]
   },
   "detail_speedway": {
-    "file": "detail_speedway.f1866eb4e9e2.glb",
-    "bytes": 4965756,
-    "tris": 203978,
+    "file": "detail_speedway.7afd06e55b76.glb",
+    "bytes": 4964656,
+    "tris": 203918,
     "bounds": {
       "min": [
         -8352.4736328125,
@@ -2142,16 +2142,16 @@
     "lods": [
       {
         "level": 0,
-        "file": "detail_speedway.f1866eb4e9e2.glb",
-        "bytes": 4965756,
-        "tris": 203978
+        "file": "detail_speedway.7afd06e55b76.glb",
+        "bytes": 4964656,
+        "tris": 203918
       }
     ]
   },
   "detail_west": {
-    "file": "detail_west.903264bf59b0.glb",
-    "bytes": 5631472,
-    "tris": 247901,
+    "file": "detail_west.b5f7a95d9de3.glb",
+    "bytes": 5630688,
+    "tris": 247865,
     "bounds": {
       "min": [
         -2152.35693359375,
@@ -2168,9 +2168,9 @@
     "lods": [
       {
         "level": 0,
-        "file": "detail_west.903264bf59b0.glb",
-        "bytes": 5631472,
-        "tris": 247901
+        "file": "detail_west.b5f7a95d9de3.glb",
+        "bytes": 5630688,
+        "tris": 247865
       }
     ]
   },

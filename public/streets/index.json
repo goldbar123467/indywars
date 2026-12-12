@@ -1,0 +1,32 @@
+{
+  "tiles": [
+    {
+      "key": "parade",
+      "label": "Meridian and Monument Circle",
+      "bounds": [
+        -75,
+        -66,
+        78,
+        153
+      ],
+      "file": "parade.8215623eaf86.glb",
+      "bytes": 601928
+    },
+    {
+      "key": "market",
+      "label": "Market and Washington",
+      "bounds": [
+        -233,
+        -295,
+        210,
+        308
+      ],
+      "file": "market.cc59bb725317.glb",
+      "bytes": 977524
+    }
+  ],
+  "attribution": "© OpenStreetMap contributors",
+  "license": "ODbL-1.0",
+  "source": "map.a0f874339320.json.gz",
+  "snapshot": "2026-12-12T01:03:03Z"
+}
