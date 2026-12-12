@@ -95,8 +95,10 @@ export async function createView(canvas: HTMLCanvasElement, car: T.Group, query:
   quality(state.preset, true)
   window.addEventListener('resize', resize)
 
+  const hooks: { camera?: () => void } = {}
   function draw(p: Pose, driver: Car, shot: Shot, orbit: number, dt: number, snap: boolean) {
     rig.update(p, driver, shot, orbit, dt, snap)
+    hooks.camera?.()
     decals(p, driver, snap, world.signals.clock.value)
     world.update(camera, shot)
     post.render()
@@ -165,6 +167,7 @@ export async function createView(canvas: HTMLCanvasElement, car: T.Group, query:
     }
   }
   return {
+    hooks,
     renderer,
     scene,
     camera,

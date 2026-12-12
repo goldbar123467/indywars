@@ -122,7 +122,12 @@ class Vehicle {
       if (!(obj instanceof T.Mesh) || Array.isArray(obj.material)) return
       const input = obj.material as T.MeshStandardMaterial
       const key =
-        input.name + (hero && (obj.name === 'body' || obj.parent?.name === 'body') ? '_panel' : '')
+        input.name +
+        (hero && (obj.name === 'body' || obj.parent?.name === 'body')
+          ? '_panel'
+          : hero && obj.name.startsWith('wheel_')
+            ? '_wheel'
+            : '')
       let shader = materials.get(key)
       if (!shader) {
         shader = surface(input)
@@ -585,6 +590,9 @@ export class Actors {
     this.search.position.copy(this.heli.position)
     const target = this.game.pose
     this.search.target.position.set(target.x, 0, target.z)
+  }
+  setCinematic(active: boolean) {
+    this.player.root.visible = !active
   }
   sync(alpha: number, dt: number) {
     const low = this.view.state.preset === 'Low'
