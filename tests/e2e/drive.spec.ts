@@ -2,6 +2,8 @@ import { test, expect, type Page } from '@playwright/test'
 import type { Pose } from '../../src/gameplay/drive'
 type Report = {
   ready: boolean
+  driving: boolean
+  menu: string | null
   backend: string
   pose: Pose
   speed: number
@@ -23,7 +25,7 @@ async function ready(page: Page, backend: string) {
   expect(report.backend).toBe(backend)
   expect(report.props).toBe(50)
   expect(report.buildings).toBeGreaterThan(900)
-  expect(report.roads).toBeGreaterThan(600)
+  expect(report.roads).toBeGreaterThan(35000)
 }
 for (const backend of ['WebGPU', 'WebGL2']) {
   test(
@@ -48,13 +50,17 @@ for (const backend of ['WebGPU', 'WebGL2']) {
       await page.keyboard.up('Space')
       await page.keyboard.press('Escape')
       const saved = await page.evaluate(() => window.circleCity.pose)
-      await page.getByText('Save position', { exact: true }).click()
-      await expect(page.getByText('Position saved')).toBeVisible()
+      await page.getByText('Save / Load', { exact: true }).click()
+      await page.getByRole('region', { name: 'Slot 01' }).getByText('Save', { exact: true }).click()
+      await expect(page.getByText('Game saved')).toBeVisible()
       await page.reload()
       await ready(page, backend)
       await page.keyboard.press('Escape')
-      await page.getByText('Load position', { exact: true }).click()
-      await expect(page.getByText('Position loaded')).toBeVisible()
+      await page.getByText('Save / Load', { exact: true }).click()
+      const slot = page.getByRole('region', { name: 'Slot 01' })
+      await slot.getByText('Load', { exact: true }).click()
+      await slot.getByText('Load now?', { exact: true }).click()
+      await expect(page.getByText('Game loaded')).toBeVisible()
       expect((await page.evaluate(() => window.circleCity.pose)).z).toBeCloseTo(saved.z, 1)
       await page.keyboard.press('F3')
       await expect(page.getByText('Telemetry')).toBeVisible()
@@ -62,17 +68,16 @@ for (const backend of ['WebGPU', 'WebGL2']) {
       await expect(page.getByRole('button', { name: 'Bloom off' })).toBeVisible()
       await page.getByRole('button', { name: 'Bloom off' }).click()
       await page.keyboard.press('F3')
-      await page.keyboard.press('r')
-      await page.waitForFunction(() => window.circleCity.pose.z > 127)
-      await page.keyboard.down('w')
-      await page.waitForFunction(
-        () => window.circleCity.pose.z < 54 && Math.abs(window.circleCity.speed) < 0.5,
-      )
-      await page.keyboard.up('w')
-      expect((await page.evaluate(() => window.circleCity.pose)).z).toBeGreaterThan(52)
-      await page.keyboard.down('s')
-      await page.waitForFunction(() => window.circleCity.pose.z > 60)
-      await page.keyboard.up('s')
+      await page.keyboard.press('f')
+      await page.waitForFunction(() => !window.circleCity.driving)
+      await page.keyboard.press('f')
+      await page.waitForFunction(() => window.circleCity.driving)
+      await page.keyboard.press('m')
+      await page.waitForFunction(() => window.circleCity.menu === 'map')
+      await page.keyboard.press('Escape')
+      await page.keyboard.press('p')
+      await page.waitForFunction(() => window.circleCity.menu === 'photo')
+      await page.keyboard.press('p')
       await page.goto(path + '&bench=downtown_drive')
       await ready(page, backend)
       await page.waitForFunction(() => window.circleCity.benchmark !== null, null, { timeout: 45000 })

@@ -3,9 +3,9 @@ import { preview } from 'vite'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 const shots = process.argv[2] === 'shots'
-const folder = 'docs/shots/M0'
+const folder = 'docs/shots/M9'
 mkdirSync(folder, { recursive: true })
-const port = 4174
+const port = shots ? 4174 : 4175
 const host = '127.0.0.1'
 const server = await preview({ preview: { host, port, strictPort: true } })
 const browser = await chromium.launch({
@@ -39,18 +39,20 @@ async function open(search, width, height, throttle = false) {
 try {
   if (shots) {
     for (const id of [
+      'title',
       'drive',
       'circle_noon',
-      'curve',
-      'meridian',
-      'circle_golden',
-      'mile_square',
-      'aces',
-      'agx',
+      'circle_night_rain',
+      'massave_dusk',
+      'fountainsq_morning',
+      'oval_golden',
+      'canal_night',
+      'highway_storm',
+      'broadripple_snow',
     ]) {
-      const query = ['aces', 'agx'].includes(id) ? 'shot=meridian&tone=' + id : 'shot=' + id
+      const query = id === 'title' ? '' : 'shot=' + id
       const { page } = await open(query, 1920, 1080)
-      await page.waitForFunction(() => window.circleCity.frames > 42)
+      await page.waitForFunction(() => window.circleCity.frames > 55 && window.circleCity.chunks > 0)
       await page.screenshot({ path: folder + '/' + id + '.png' })
       console.log(id)
       await page.close()
@@ -109,7 +111,7 @@ try {
         errors.push('Missed a benchmark gate on ' + backend)
       await page.close()
     }
-    writeFileSync('docs/perf/M0.json', JSON.stringify(report, null, 2) + '\n')
+    writeFileSync('docs/perf/M9.json', JSON.stringify(report, null, 2) + '\n')
   }
   if (errors.length) throw Error(errors.join('\n'))
 } finally {
