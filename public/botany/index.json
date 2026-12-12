@@ -1,0 +1,11 @@
+{
+  "models": [
+    {
+      "key": "ninebark",
+      "file": "ninebark_LOD0.a041133a67d8.glb",
+      "radius": 1.0689451636464222,
+      "height": 1.0898878574371338,
+      "low": "ninebark_LOD1.02928db514b7.glb"
+    }
+  ]
+}
