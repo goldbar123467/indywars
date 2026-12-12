@@ -11,9 +11,9 @@ from lib.shapes import Mesh, proxy, rect
 
 def landscape(world, layers):
     ground, water = layers('Ground'), layers('Water')
-    ground.face(rect(0, 0, -0.28, 16600, 16600), '839963')
+    ground.face(rect(0, 0, -0.28, 54000, 54000), '839963')
     ground.face(rect(0, 0, -0.24, 2360, 2280), 'c2bdb1')
-    proxy('ground', 0, 0, -0.5, 11600, 11600, 1)
+    proxy('ground', 0, 0, -0.5, 48000, 48000, 1)
     for field in world['parks']:
         ground.face([(x, y, -0.21) for x, y in polygon(field)], '8fac62')
     for lot in world['lots']:
@@ -29,18 +29,20 @@ def landscape(world, layers):
         strip(water, points, width, -0.145, '287f8f')
         for side in (-1,1):
             strip(ground, points, 0.58, -0.11, 'd9d5bf', side*(width/2+0.27))
-    x, z, a, b = world['reservoir']
-    for mesh, pad, height, color in [(ground, 23, -0.17, 'baa87d'), (water, 0, -0.14, '2b7286')]:
-        mesh.face([(x+(a+pad)*cos(tau*i/96), -z+(b+pad)*sin(tau*i/96), height)
-                   for i in range(96)], color)
+    shore = polygon(world['shoreline'][:-1])
+    water.face([(x, y, -0.143) for x, y in shore], '2b7286')
+    strip(ground, shore+shore[:1], 14, -0.16, 'baa87d')
+    for island in world['islands']:
+        if len(island)>3:
+            ground.face([(x, y, -0.12) for x,y in polygon(island[:-1])], '699247')
     # Fields and a broken tree line beyond the belt. Slight tonal variation by plot.
     for axis in range(4):
         angle = tau*axis/4
-        for i in range(-18, 19):
-            x, y = (i*290*cos(angle)-5540*sin(angle), i*290*sin(angle)+5540*cos(angle))
-            ground.face(rect(x, y, -0.236+axis*0.003, 287, 1580, angle=angle),
+        for i in range(-39, 40):
+            x, y = (i*480*cos(angle)-19900*sin(angle), i*480*sin(angle)+19900*cos(angle))
+            ground.face(rect(x, y, -0.236+axis*0.003, 478, 1850, angle=angle),
                         ['b49a4e', 'b3a44d', '8d9942', 'c9b753'][i%4])
-            if i%3:
+            if i%5:
                 continue
             m = layers('Rooflines')
             m.lathe(x, y, [(0, 3), (86, 1.3)], 'dfe4da', 5)
@@ -55,6 +57,8 @@ def landscape(world, layers):
 def streets(world, layers):
     roads, paint = layers('Roads'), layers('PaintLines')
     for road in world['roads']:
+        if road.get('tile'):
+            continue
         width, points = road['width'], xy(road['points'])
         kind = road['class']
         freeway = kind.startswith('motorway')
@@ -92,6 +96,8 @@ def blocks(world, layers):
     facades, roofs = layers('Buildings'), layers('Rooflines')
     walls, windows = layers('COL_walls'), layers('Windows')
     for building in world['buildings']:
+        if building.get('tile'):
+            continue
         key, h = building['id'], building['height']
         pts = polygon(building['points'])
         x, y = pts[0]

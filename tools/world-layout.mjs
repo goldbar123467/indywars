@@ -1,342 +1,136 @@
-// Metric game coordinates, east and south positive. District crops share no
-// interior area. These cuts compress the drive between the retained OSM grids.
+// South-positive metres around Monument Circle. Every extract uses this frame.
+export const origin = [39.768522, -86.158043]
+const scale = 111320 * Math.cos((origin[0] * Math.PI) / 180)
 const q = (v) => Math.round(v * 100) / 100
-const ovalDistance = (x, z) => Math.hypot(x + 3000, Math.max(0, Math.abs(z) - 440))
-export function relocate(key, [x, z]) {
-  if (key === 'speedway')
-    return x >= -4490 && x < -2080 && z >= -1480 && z <= 1700 && ovalDistance(x, z) > 393
-  if (key === 'ripple') return x >= -550 && x <= 1650 && z < -2040 && z >= -4090
-  if (key === 'lake')
-    return (
-      x >= -4490 &&
-      x < -2080 &&
-      z < -1480 &&
-      z >= -4470 &&
-      Math.hypot((x + 3800) / 490, (z + 2500) / 890) > 1
-    )
-  return x >= -2080 && x <= 2190 && z >= -2040 && z <= 2190
+export const project = (p) => [q((p.lon - origin[1]) * scale), q((origin[0] - p.lat) * 111132)]
+export const cityBounds = [-15570, -17946, 18660, 15400]
+export const inArea = ([x, z], [w, n, e, s] = cityBounds) => x >= w && x <= e && z >= n && z <= s
+export const districts = {
+  core: [-2080, -2040, 2190, 2190],
+  speedway: [-8040, -4610, -5460, -1380],
+  ripple: [345, -12280, 2320, -10150],
+  lake: [-14040, -13520, -10070, -7930],
+}
+export const resident = (p) => Object.values(districts).some((area) => inArea(p, area))
+const highDetail = {
+  center: [-530, -2040, 480, 530],
+  east: [0, -2040, 2190, 2190],
+  west: [-2080, -2040, 0, 2190],
+  speedway: districts.speedway,
+  ripple: districts.ripple,
+  lake: [-14350, -13520, -10070, -5920],
 }
 
-export function createWater() {
-  return [
-    {
-      name: 'Central Canal',
-      width: 20,
-      points: [
-        [-713, -1504],
-        [-588, -1048],
-        [-615, -163],
-        [-657, -100],
-        [-821, -100],
-        [-912, -80],
-        [-1059, -85],
-        [-1060, 42],
-        [-1080, 105],
-        [-1177, 83],
-        [-1390, 97],
-      ],
-    },
-    {
-      name: 'Ripple Canal',
-      width: 18,
-      points: [
-        [-390, -2260],
-        [-217, -2590],
-        [8, -2800],
-        [318, -3072],
-        [530, -3180],
-        [657, -3200],
-        [715, -3270],
-      ],
-    },
-    {
-      name: 'White River',
-      width: 114,
-      points: [
-        [3050, -5200],
-        [2440, -4050],
-        [1660, -3640],
-        [1180, -3580],
-        [808, -3380],
-        [682, -3242],
-        [125, -3302],
-        [-660, -3010],
-        [-1280, -2500],
-        [-1770, -1920],
-        [-1820, -1720],
-        [-1730, -1420],
-        [-1430, -1020],
-        [-1345, -578],
-        [-1400, -245],
-        [-1380, 84],
-        [-1340, 198],
-        [-1315, 486],
-        [-1350, 670],
-        [-1345, 1108],
-        [-1310, 1370],
-        [-1396, 1880],
-        [-1430, 2190],
-        [-1800, 2810],
-        [-2310, 3610],
-        [-2390, 4200],
-        [-1910, 5220],
-      ],
-    },
+export function indexTiles(world) {
+  world.tiles = Object.entries(highDetail).map(([name, bounds]) => ({ key: 'detail_' + name, bounds }))
+  const bounds = new Map()
+  function include(obj) {
+    const [px, pz] = obj.points[0]
+    const key = 'detail_' + Math.floor((px + 20000) / 4000) + '_' + Math.floor((pz + 20000) / 4000)
+    obj.tile = key
+    if (!bounds.has(key)) bounds.set(key, [px, pz, px, pz])
+    const rect = bounds.get(key)
+    for (const [x, z] of obj.points) {
+      rect[0] = Math.floor(Math.min(rect[0], x))
+      rect[1] = Math.floor(Math.min(rect[1], z))
+      rect[2] = Math.ceil(Math.max(rect[2], x))
+      rect[3] = Math.ceil(Math.max(rect[3], z))
+    }
+  }
+  for (const road of world.roads) if (!resident(road.points[0])) include(road)
+  for (const building of world.buildings)
+    if (building.streamed) {
+      delete building.streamed
+      include(building)
+    }
+  for (const [key, rect] of bounds) world.tiles.push({ key, bounds: rect })
+}
+
+export function speedway(world, elements) {
+  // Trace the signed main oval from the OSM start/finish node. Auxiliary
+  // circuits and the paddock are distinct routable paths.
+  const main = [
+    588780349, 51308226, 588780333, 588780334, 588780335, 588780332, 588780343, 588780345, 588780347,
+    588780351,
   ]
-}
-
-export function makeOval() {
-  // 1760 m of straights plus a full 360 m radius circle gives 4.02 km.
-  const points = [[-3360, 0]]
-  for (const side of [1, -1]) {
-    for (let i = 0; i <= 52; i++) {
-      const angle = (Math.PI * i) / 52
-      points.push([q(-3000 - side * 360 * Math.cos(angle)), q(side * (440 + 360 * Math.sin(angle)))])
-    }
-    points.push([-3000 + side * 360, 0])
+  const paths = new Map(
+    elements.filter((e) => e.tags?.highway === 'raceway').map((e) => [e.id, e.geometry.map(project)]),
+  )
+  for (const id of main) {
+    const path = paths.get(id)
+    if (!path) throw Error('Missing oval section ' + id)
+    if (world.oval.length && String(world.oval.at(-1)) !== String(path[0]))
+      throw Error('Disconnected oval section ' + id)
+    world.oval.push(...path.slice(world.oval.length ? 1 : 0))
   }
-  return points
-}
-
-function nearest(roads, x, z, prefer) {
-  let result,
-    best = Infinity
-  for (const road of roads) {
-    if (road.id < 0) continue
-    const penalty = prefer && !road.name.includes(prefer) ? 180 : 0
-    for (const p of road.points) {
-      const distance = Math.hypot(p[0] - x, p[1] - z) + penalty
-      if (distance < best) {
-        best = distance
-        result = p
-      }
-    }
-  }
-  return result
-}
-
-export function corridors(world) {
-  const join = (x, z, prefer) => nearest(world.roads, x, z, prefer)
-  let id = -100
-  function link(name, points, kind = 'primary', width = 16, lanes = 4) {
-    const speed = kind === 'motorway' ? '65 mph' : kind === 'track' ? '20 mph' : '35 mph'
-    const path = [points[0]]
-    for (let i = 1; i < points.length; i++) {
-      const [x, z] = points[i - 1],
-        [a, b] = points[i]
-      const n = Math.ceil(Math.hypot(a - x, b - z) / 160)
-      for (let j = 1; j <= n; j++) path.push([q(x + ((a - x) * j) / n), q(z + ((b - z) * j) / n)])
-    }
+  function link(id, name, points, width, lanes, kind = 'raceway') {
     world.roads.push({
-      id: id--,
+      id,
       name,
       class: kind,
       lanes,
       oneway: kind === 'raceway' ? 'yes' : 'no',
-      speed,
+      speed: null,
       width,
-      points: path,
+      points,
     })
   }
-  const belt = [
-    [-4650, -2500],
-    [-4650, -3930],
-    [-4610, -4140],
-    [-4490, -4390],
-    [-4270, -4570],
-    [-3990, -4650],
-    [60, -4650],
-    [2940, -4650],
-    [4060, -4650],
-    [4280, -4600],
-    [4490, -4460],
-    [4610, -4240],
-    [4650, -3970],
-    [4650, 170],
-    [4650, 1860],
-    [4650, 4050],
-    [4590, 4300],
-    [4450, 4510],
-    [4260, 4610],
-    [3970, 4650],
-    [2120, 4650],
-    [-90, 4650],
-    [-3350, 4650],
-    [-4010, 4650],
-    [-4270, 4590],
-    [-4470, 4450],
-    [-4610, 4240],
-    [-4650, 3960],
-    [-4650, 250],
-    [-4650, -2500],
-  ]
-  link('I-465', belt, 'motorway', 26, 6)
-  link('North Meridian Street', [
-    join(58, -1960, 'North Meridian'),
-    join(78, -2150, 'Kessler'),
-    join(55, -2850, 'Meridian'),
-    join(58, -3790, 'Meridian'),
-    [60, -4650],
-  ])
-  link('South Meridian Street', [join(-60, 2100, 'Meridian'), [-90, 3190], [-90, 4650]])
-  link('East Washington Street', [join(2080, 170, 'Washington'), [2730, 177], [3440, 155], [4650, 170]])
-  const entrance = join(-2110, 410, 'West 18th')
-  link('West Washington Street', [
-    join(-2010, 330, 'Washington'),
-    entrance,
-    [-2410, 410],
-    [-2620, 324],
-    [-2920, 300],
-    [-3275, 300],
-    [-3460, 250],
-    join(-4250, 250, 'West 20th'),
-    [-4650, 250],
-  ])
+  link(-101, 'The Oval', world.oval, 22, 3)
+  for (const id of [
+    588780266, 1176980819, 1176980820, 588780264, 588780328, 588780327, 588780338, 588780337, 588780287,
+    317832611,
+  ]) {
+    if (paths.has(id)) link(id, 'Pit Row', paths.get(id), 7, 2)
+  }
+  // Public road to paddock underpass flattened onto the collision plane.
+  let best = Infinity,
+    entrance
+  for (const road of world.roads) {
+    if (road.name !== 'West 16th Street') continue
+    for (const p of road.points) {
+      const d = Math.hypot(p[0] + 6490, p[1] + 2100)
+      if (d < best) {
+        best = d
+        entrance = p
+      }
+    }
+  }
+  const gate = entrance ?? [-6490, -2100]
+  const pits = paths.get(588780264)[0]
   link(
-    'Pit Row',
-    [
-      [-3275, 300],
-      [-3275, 110],
-      [-3275, -325],
-      [-3190, -452],
-      [-3000, -503],
-      [-2880, -420],
-      [-2830, 100],
-      [-2920, 300],
-    ],
-    'secondary',
-    13,
-    2,
-  )
-  link(
-    'Brickyard Access',
-    [[-3275, 110], [-3360, 0], [-3450, -110], join(-3510, 30, '21st')],
-    'secondary',
+    -102,
+    'Paddock Drive',
+    [gate, [-6520, -2228], [-6590, -2340], [-6690, -2410], [-6815, -2555], [-6830, -2848], pits],
     11,
     2,
+    'secondary',
   )
-  link('The Oval', world.oval, 'raceway', 30, 3)
-  const parkEntrance = [-3300, -2500]
-  link('Marion Parkway', [
-    join(-3480, -1350, 'Georgetown'),
-    [-3480, -1550],
-    [-3295, -1860],
-    [-3230, -2250],
-    parkEntrance,
-    [-3160, -3000],
-    join(-3250, -4040, '71st'),
-    [-3150, -4650],
-  ])
-  link('Eagle Creek Road', [
-    parkEntrance,
-    [-3110, -2620],
-    join(-2350, -2650),
-    [-1670, -2860],
-    join(-312, -3040),
-    join(545, -2978, 'Broad Ripple'),
-  ])
-  link(
-    'Creek Trail',
-    [
-      parkEntrance,
-      [-3320, -2670],
-      [-3410, -3060],
-      [-3570, -3300],
-      [-3820, -3400],
-      [-4140, -3250],
-      [-4300, -2760],
-      [-4360, -2500],
-      [-4300, -2070],
-      [-4120, -1790],
-      [-3830, -1610],
-      [-3640, -1650],
-      [-3480, -1880],
-      [-3360, -2050],
-      [-3290, -2300],
-      parkEntrance,
-    ],
-    'track',
-    6,
-    2,
-  )
-  link(
-    'Forest Service Lane',
-    [
-      [-4650, -2500],
-      [-4360, -2500],
-    ],
-    'track',
-    7,
-    2,
-  )
-  link('Riverside Drive', [join(-1880, -1740), [-2110, -1900], join(-2350, -2650)])
-  link('West Morris Street', [
-    join(-1900, 1917, 'Morris'),
-    [-2420, 1914],
-    [-3020, 1810],
-    join(-3460, 1350, 'Main'),
-    [-3360, 2650],
-    [-3350, 4650],
-  ])
-  link('I-65', [join(1340, 1950, 'I 65'), [1540, 2470], [1780, 3470], [2120, 4650]], 'motorway', 22, 6)
-  link(
-    'I-70',
-    [join(2090, -1470, 'I 70'), [2680, -1390], [3160, -1160], [3650, -700], [4000, 200], [4650, 1860]],
-    'motorway',
-    22,
-    6,
-  )
-  link('East 62nd Street', [
-    join(1470, -2890, 'Broad Ripple'),
-    [2260, -2850],
-    [2770, -3020],
-    [2940, -4650],
-  ])
-  world.trails.push({
-    name: 'Monon',
-    points: [
-      [1535, -1755],
-      [1536, -1970],
-      [1090, -2130],
-      [739, -2350],
-      [739, -2519],
-    ],
-  })
 }
 
-function distance(x, z, points) {
-  let best = Infinity
-  for (let i = 1; i < points.length; i++) {
-    const [a, b] = points[i - 1],
-      u = points[i][0] - a,
-      v = points[i][1] - b
-    const t = Math.max(0, Math.min(1, ((x - a) * u + (z - b) * v) / (u * u + v * v || 1)))
-    const d = (x - a - u * t) ** 2 + (z - b - v * t) ** 2
-    if (d < best) best = d
-  }
-  return Math.sqrt(best)
-}
-let clearances
-export function waterDistance(world, x, z) {
-  // Enforce clear ground for the compressed links as well as the riverbeds.
-  clearances ??= [...world.water, ...world.roads.filter((road) => road.id < 0 && road.id > -1000)].map(
-    (road) => {
-      const xx = road.points.map((p) => p[0]),
-        zz = road.points.map((p) => p[1])
-      const pad = road.width / 2 + 12
-      return {
-        road,
-        left: Math.min(...xx) - pad,
-        right: Math.max(...xx) + pad,
-        top: Math.min(...zz) - pad,
-        bottom: Math.max(...zz) + pad,
+export function rivers(world, elements, simplify) {
+  for (const e of elements) {
+    if (e.id === 10417283 && e.type === 'relation') {
+      for (const m of e.members) {
+        if (m.role === 'outer') world.shoreline = simplify(m.geometry.map(project), 1.4)
+        if (m.role === 'inner') world.islands.push(simplify(m.geometry.map(project), 0.85))
       }
-    },
-  )
-  let best = Infinity
-  for (const { road, left, right, top, bottom } of clearances) {
-    if (x >= left && x <= right && z >= top && z <= bottom)
-      best = Math.min(best, distance(x, z, road.points) - road.width / 2)
+      continue
+    }
+    const { name, waterway, tunnel } = e.tags || {}
+    if (!e.geometry || !waterway || tunnel === 'yes' || !name) continue
+    const width =
+      name === 'White River'
+        ? 114
+        : name === 'Fall Creek'
+          ? 33
+          : name === 'Eagle Creek'
+            ? 28
+            : waterway === 'canal'
+              ? 20
+              : 11
+    const points = e.geometry.map(project).filter((p) => inArea(p))
+    if (points.length >= 2)
+      world.water.push({ name, width, points: simplify(points, width >= 100 ? 3 : 0.9) })
   }
-  return best
+  if (!world.shoreline.length) throw Error('Missing Eagle Creek Reservoir relation')
 }

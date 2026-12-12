@@ -112,7 +112,7 @@ def furniture(layers, x, y, seed):
 def markings(batch, world, zone, limit):
     routes = []
     for road in world['roads']:
-        if road['class'] in ('raceway','track','motorway') or road['name']=='Monument Circle':
+        if road.get('tile') or road['class'] in ('raceway','track','motorway') or road['name']=='Monument Circle':
             continue
         points = xy(road['points'])
         for a,b in zip(points,points[1:]):

@@ -79,18 +79,20 @@ def oval(world, layers):
     light, paint = layers('Neon'), layers('PaintLines')
     walls = layers('COL_walls')
     points = xy(world['oval'])
+    sx, sy = points[0]
     for side in (-1,1):
-        strip(paint,points,2.2,0.027,'f4d6a4',side*14)
-        strip(paint,points,0.62,0.032,'dd4737',side*14.5)
+        strip(paint,points,2.2,0.027,'f4d6a4',side*10)
+        strip(paint,points,0.62,0.032,'dd4737',side*10.5)
         strip(paint,points,0.22,0.031,'fff0cd',side*4.5)
-    for i in range(30):
+    for i in range(22):
         for j in range(4):
-            paint.face(rect(-3374.5+i,j-1.5,0.04,1,1), WHITE if (i+j)%2 else DARK)
+            paint.face(rect(sx-10.5+i,sy+j-1.5,0.04,1,1), WHITE if (i+j)%2 else DARK)
     # Leave two vehicle-width gaps through the bleachers to the service roads.
     for side in (-1,1):
-        for cy in [-360,-205,-49,195,360]:
-            x = -3000+side*405
-            length = 120 if abs(cy)>250 else 101
+        for offset in [-153,12,192,371,557]:
+            cy = sy+offset
+            x = sx+360+side*408
+            length = 120 if abs(offset)>250 else 101
             roof.box(x,cy,4.3,30,length,8.6,'969b9f')
             walls.box(x,cy,2,30,length,4,'Rubber')
             for i in range(9):
@@ -100,27 +102,27 @@ def oval(world, layers):
             for j in range(5):
                 roof.box(x+side*14,cy+length*(j-2)/5,18,0.8,0.8,20,DARK)
     for i in range(8):
-        roof.box(-3320,28,7+i*5,24-i*1.6,48-i*3.8,5.1,'314b5a')
-        glass.box(-3320,28,7+i*5,24.3-i*1.6,48.2-i*3.8,3.5,'6696a8')
-        roof.box(-3320,28,9+i*5,33-i*1.6,55-i*3.8,1.1,WHITE)
-    walls.box(-3320,28,2,24,48,4,'Rubber')
-    pillar(roof,-3320,28,43,57,0.3,'Chrome')
+        roof.box(sx+48,sy+41,7+i*5,24-i*1.6,48-i*3.8,5.1,'314b5a')
+        glass.box(sx+48,sy+41,7+i*5,24.3-i*1.6,48.2-i*3.8,3.5,'6696a8')
+        roof.box(sx+48,sy+41,9+i*5,33-i*1.6,55-i*3.8,1.1,WHITE)
+    walls.box(sx+48,sy+41,2,24,48,4,'Rubber')
+    pillar(roof,sx+48,sy+41,43,57,0.3,'Chrome')
     for s in (-1,1):
-        pillar(roof,-3360+s*18,0,0,13,0.42,DARK)
-    for a,b in [(-3380,-3340),(-3340,-3380)]:
-        wall = Wall((a,0),(b,0))
+        pillar(roof,sx+s*18,sy,0,13,0.42,DARK)
+    for a,b in [(sx-20,sx+20),(sx+20,sx-20)]:
+        wall = Wall((a,sy),(b,sy))
         wall.label(light,'CROSSROADS 500',20,0.65,12,31,WHITE)
-    roof.box(-3360,0,12,40,1.1,4,'992d28')
+    roof.box(sx,sy,12,40,1.1,4,'992d28')
     for i in range(2):
-        x, y = -3240, -97+i*236
+        x, y = sx+140, sy-34+i*236
         roof.box(x,y,4,38,158,8,'a0aab1')
         roof.box(x,y,8,40,160,1.2,'8f3226')
         walls.box(x,y,2,38,158,4,'Rubber')
         for j in range(12):
             roof.box(x-19,y-69+12.5*j,3,0.5,10,6,'4b5c65')
     # A truss above the apron. The first straight is clear for the lap gate.
-    for x in (-3377,-3343):
-        roof.box(x,0,6,0.43,0.43,12,'bbbbbd')
+    for x in (sx-17,sx+17):
+        roof.box(x,sy,6,0.43,0.43,12,'bbbbbd')
 
 
 def service_stops(layers):

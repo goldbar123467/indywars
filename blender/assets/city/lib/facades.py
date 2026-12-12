@@ -13,7 +13,7 @@ AWNINGS = ['aa3d25','87384f','29465b','14716d','295151','393b45','da672b']
 def prominence(x, y):
     return min(hypot(x,y), abs(x-y)*2+abs(x-850)*0.24 if x>0 else 999,
                abs(x*1.15+y)*1.7+abs(x-1410)*0.23 if x>0 else 999,
-               hypot((x-550)*0.42, y-2975), hypot((x+3490)*0.6,y),
+               hypot((x-1287)*0.42, y-11245), hypot((x+6975)*0.6,y-2780),
                hypot(x+600, (y-590)*0.33))
 
 

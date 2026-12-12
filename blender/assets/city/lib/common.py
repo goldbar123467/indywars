@@ -42,10 +42,14 @@ def cell(x, y):
 
 def district(x, y):
     z = -y
-    if x < -2080:
-        return 'lake' if z < -1480 else 'speedway'
-    if z < -2040:
+    if -14350 <= x <= -10070 and -13520 <= z <= -5920:
+        return 'lake'
+    if -8040 <= x <= -5460 and -4610 <= z <= -1380:
+        return 'speedway'
+    if 345 <= x <= 2320 and -12280 <= z <= -10150:
         return 'ripple'
+    if not (-2080 <= x <= 2190 and -2040 <= z <= 2190):
+        return None
     if x < -530 or (x < 0 and z > 530):
         return 'west'
     if x >= 480 or z > 530:
@@ -78,7 +82,12 @@ class Batch:
         print('Baking', len(self.layers), 'layers,', self.triangles, 'triangles including collision')
         for name, mesh in self.layers.items():
             if mesh.faces:
-                mesh.finish(name, not name.startswith('COL_'))
+                if self.streamed and not name.startswith('COL_'):
+                    obj = mesh.finish(name.split('_')[0], True)
+                    obj.name = name
+                    obj.data.name = name
+                else:
+                    mesh.finish(name, not name.startswith('COL_'))
 
 
 def segment(mesh, a, b, width, z, color, offset=0, pad=0):

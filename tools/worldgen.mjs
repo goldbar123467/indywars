@@ -1,25 +1,47 @@
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
+import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
-import { corridors, createWater, makeOval, relocate, waterDistance } from './world-layout.mjs'
+import {
+  origin,
+  project,
+  inArea,
+  districts,
+  resident,
+  indexTiles,
+  speedway,
+  rivers,
+} from './world-layout.mjs'
 
 // The higher-detail Mile Square query has alleys, parking, parks and paths absent
 // from the outer extracts. Merge by OSM way id, keeping the local version first.
-const origin = [39.768522, -86.158043]
-const frames = {
-  'mile-square': [...origin, 0, 0],
-  core: [...origin, 0, 0],
-  speedway: [39.795, -86.237, -3200, 0],
-  ripple: [39.869, -86.143, 550, -2900],
-  lake: [39.865, -86.299, -3800, -2500],
+function countySources() {
+  if (existsSync('data/osm/county/county.json.gz')) return ['county/county', 'county/controls']
+  if (!existsSync('data/osm/county')) return []
+  const files = new Set(readdirSync('data/osm/county'))
+  const sources = []
+  function include(key, depth = 0) {
+    if (files.has(key + '.json.gz')) {
+      sources.push('county/' + key)
+      return true
+    }
+    return depth < 2 && include(key + 'a', depth + 1) && include(key + 'b', depth + 1)
+  }
+  for (let row = 0; row < 3; row++)
+    for (let col = 0; col < 3; col++) if (!include('roads-' + row + '-' + col)) return []
+  if (files.has('controls.json.gz')) sources.push('county/controls')
+  return sources
 }
+const county = countySources()
+const sources = ['mile-square', 'core', 'speedway', 'ripple', 'lake', 'water', ...county]
 const cachePath = '.cache/downtown.json'
 mkdirSync('.cache', { recursive: true })
 const rawPath = (key) => 'data/osm/' + key + '.json.gz'
-if (Object.keys(frames).some((key) => !existsSync(rawPath(key)))) {
+if (sources.some((key) => !existsSync(rawPath(key))) || !county.length) {
   const manifest = 'public/assets/manifest.json'
-  if (!existsSync(manifest)) throw Error('Run npm run osm and node tools/district-fetch.mjs first')
+  if (!existsSync(manifest))
+    throw Error('Fetch Mile Square, district, water and county extracts before building')
   const { map } = JSON.parse(readFileSync(manifest, 'utf8'))
-  writeFileSync(cachePath, readFileSync('public/assets/' + map.file))
+  const payload = readFileSync('public/assets/' + map.file)
+  writeFileSync(cachePath, payload[0] === 31 && payload[1] === 139 ? gunzipSync(payload) : payload)
   console.log('Using pinned ODbL extract', map.file)
   process.exit(0)
 }
@@ -40,9 +62,11 @@ const world = {
   parks: [],
   lots: [],
   trails: [],
-  water: createWater(),
-  reservoir: [-3800, -2500, 460, 860],
-  oval: makeOval(),
+  water: [],
+  shoreline: [],
+  islands: [],
+  reservoir: [-13128, -9601, 1195, 3678],
+  oval: [],
 }
 const round = (v) => Math.round(v * 100) / 100
 const widths = {
@@ -77,7 +101,7 @@ const clearPads = [
   [390, 135, 14],
   [-590, -345, 10],
   [1530, 1820, 7],
-  [-3275, 110, 15],
+  [-6830, -2848, 18],
 ]
 const seen = new Set()
 const buildings = []
@@ -117,12 +141,19 @@ function simplifyRoute(points, tolerance) {
   walk(0, points.length - 1)
   return output
 }
+const junctions = new Set()
+const roadNodes = new Set()
 function road(id, t, points) {
   const type = t.highway,
     circle = t.name === 'Monument Circle'
   const lanes = Math.max(1, Math.min(6, parseInt(t.lanes) || Math.round(widths[type] / 4)))
   const width = circle ? 14 : round(Math.max(widths[type], Math.min(lanes * 3.45 + 2, 24)))
   const name = type.startsWith('motorway') ? t.ref || 'Inner Loop' : t.name || ''
+  for (const point of points) {
+    const key = point[0] * 10000000 + point[1]
+    if (roadNodes.has(key)) junctions.add(key)
+    roadNodes.add(key)
+  }
   world.roads.push({
     id,
     name,
@@ -131,19 +162,20 @@ function road(id, t, points) {
     oneway: t.oneway || (type.startsWith('motorway') ? 'yes' : 'no'),
     speed: t.maxspeed || null,
     width,
-    points: simplifyRoute(points, circle ? 0.06 : 0.36),
+    points,
   })
 }
-for (const [key, [lat, lon, ox, oz]] of Object.entries(frames)) {
+let raceway
+for (const key of sources) {
   const { elements, osm3s } = JSON.parse(gunzipSync(readFileSync(rawPath(key))))
   world.sources[key] = osm3s.timestamp_osm_base
   world.snapshot ||= osm3s.timestamp_osm_base
-  const scale = 111320 * Math.cos((lat * Math.PI) / 180)
-  const project = (p) => [round((p.lon - lon) * scale + ox), round((lat - p.lat) * 111132 + oz)]
+  if (key === 'water') rivers(world, elements, simplifyRoute)
+  if (key === 'speedway') raceway = elements
   for (const { id, type, tags: t = {}, geometry, lat, lon } of elements) {
     if (type === 'node' && control[t.highway]) {
       const p = project({ lat, lon })
-      if (relocate(key, p) && !seen.has('n' + id)) world[control[t.highway]].push(p)
+      if (inArea(p) && !seen.has('n' + id)) world[control[t.highway]].push(p)
       seen.add('n' + id)
       continue
     }
@@ -155,16 +187,15 @@ for (const [key, [lat, lon, ox, oz]] of Object.entries(frames)) {
     const closed = String(points[0]) === String(points.at(-1))
     if (
       t.highway in widths &&
-      !t.tunnel &&
+      t.tunnel !== 'culvert' &&
       !t.area &&
       (t.highway !== 'service' || (t.name && t.access !== 'private'))
     ) {
-      // Split long OSM ways at the crop boundary. Joining two disconnected
-      // pieces would generate false roads across the oval or reservoir.
+      // Preserve breaks where OSM ways leave the county frame and re-enter.
       let section = [],
         count = 0
       for (const p of [...points, null]) {
-        if (p && relocate(key, p)) section.push(p)
+        if (p && inArea(p)) section.push(p)
         else {
           if (section.length >= 2) road(count++ ? -id : id, t, section)
           section = []
@@ -173,12 +204,12 @@ for (const [key, [lat, lon, ox, oz]] of Object.entries(frames)) {
       if (count) seen.add(id)
       continue
     }
-    if (!relocate(key, points[0])) continue
+    if (key !== 'water' && !inArea(points[0], districts[key] || districts.core)) continue
     if (
       t.highway &&
       ['Indianapolis Cultural Trail', 'Monon Trail', 'Central Canal Towpath'].includes(t.name)
     ) {
-      points = points.filter((p) => relocate(key, p))
+      points = points.filter((p) => inArea(p))
       if (points.length >= 2)
         world.trails.push({ name: t.name.split(' ').at(-2), points: simplifyRoute(points, 0.55) })
       seen.add(id)
@@ -200,17 +231,18 @@ for (const [key, [lat, lon, ox, oz]] of Object.entries(frames)) {
           z += b
         })
         area = Math.abs(area)
-        if (area < 38) continue
         x /= ring.length
         z /= ring.length
+        if (area < 16 || (key === 'speedway' && x > -6990 && x < -6125 && z < -2140 && z > -3750))
+          continue
         const downtown = Math.abs(x) < 1130 && Math.abs(z) < 1090
         const near =
           downtown ||
           (Math.abs(x + z) < 170 && x > 0) ||
           (Math.abs(x * 1.14 - z) < 145 && x > 0) ||
-          Math.hypot(x - 550, z + 2975) < 420 ||
-          Math.hypot(x + 3480, z - 50) < 780
-        if (!near && area < 370 && id % 7 !== 0) continue
+          Math.hypot(x - 1287, z + 11245) < 420 ||
+          Math.hypot(x + 7060, z + 2820) < 780
+
         const radius = Math.sqrt(area) / 2
         if (clearPads.some(([u, v, r]) => Math.hypot(x - u, z - v) < r + Math.min(radius, 12))) continue
         let height = parseFloat(t.height)
@@ -226,7 +258,14 @@ for (const [key, [lat, lon, ox, oz]] of Object.entries(frames)) {
           (house ? 4.5 + (id % 4) : (Math.hypot(x, z) < 350 ? 5 + (id % 9) : 2 + (id % 4)) * 3.6)
         const record = { id, height: round(Math.max(3, Math.min(225, height))), points: ring }
         if (house) record.house = true
-        buildings.push({ x, z, radius, record })
+        if (
+          (!near && area < 500) ||
+          key === 'lake' ||
+          (key === 'speedway' && x < -7300) ||
+          (key === 'ripple' && Math.abs(z + 11245) > 420)
+        )
+          record.streamed = true
+        buildings.push(record)
         seen.add(id)
       } else if (key === 'mile-square' && t.leisure === 'park' && ring.length < 100) {
         world.parks.push(ring)
@@ -236,15 +275,28 @@ for (const [key, [lat, lon, ox, oz]] of Object.entries(frames)) {
     }
   }
 }
-corridors(world)
-for (const { x, z, radius, record } of buildings) {
-  if (!heightOverrides.has(record.id) && waterDistance(world, x, z) < Math.min(radius, 10)) continue
-  world.buildings.push(record)
+// Preserve all shared junctions. Simplifying each complete OSM way in
+// isolation would erase the connections at many suburban T-intersections.
+for (const road of world.roads) {
+  const p = road.points,
+    output = [p[0]]
+  const tolerance = road.name === 'Monument Circle' ? 0.06 : resident(p[0]) ? 0.33 : 0.65
+  let start = 0
+  for (let i = 1; i < p.length; i++) {
+    if (i !== p.length - 1 && !junctions.has(p[i][0] * 10000000 + p[i][1])) continue
+    output.push(...simplifyRoute(p.slice(start, i + 1), tolerance).slice(1))
+    start = i
+  }
+  road.points = output
 }
+speedway(world, raceway)
+world.buildings = buildings
+indexTiles(world)
 
 // Sample the curbside detail and gameplay anchors from the same centerlines
 // used by traffic. Quantizing them to decimeters reduces the startup map size.
 for (const { points, width, id, name, class: kind } of world.roads) {
+  if (!resident(points[0])) continue
   if (name === 'Monument Circle' || kind === 'raceway' || kind === 'track') continue
   for (let i = 1; i < points.length; i++) {
     const [x, z] = points[i - 1],
@@ -261,7 +313,7 @@ for (const { points, width, id, name, class: kind } of world.roads) {
       Math.hypot(x, z) < 800 ||
       name.includes('Virginia Avenue') ||
       name.includes('Massachusetts') ||
-      Math.hypot(x - 550, z + 2975) < 400
+      Math.hypot(x - 1287, z + 11245) < 400
     const gap = highway ? 105 : near ? 39 : 80
     for (let u = 17, count = 0; u < d - 10; u += gap, count++) {
       const side = (count + i + id) % 2 ? 1 : -1
@@ -284,4 +336,6 @@ console.log(
   'footprints',
   world.lamps.length,
   'lamps',
+  world.tiles.length,
+  'tiles',
 )
