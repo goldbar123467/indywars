@@ -1,0 +1,25 @@
+{
+  "models": [
+    {
+      "key": "silver_maple",
+      "file": "silver_maple_LOD0.20cab3c67031.glb",
+      "height": 11.199,
+      "radius": 6.204,
+      "low": "silver_maple_LOD1.c863b519a2dc.glb"
+    },
+    {
+      "key": "honeylocust",
+      "file": "honeylocust_LOD0.eb9e515d9054.glb",
+      "height": 8.399,
+      "radius": 4.858,
+      "low": "honeylocust_LOD1.be6c41f910ef.glb"
+    },
+    {
+      "key": "oak",
+      "file": "oak_LOD0.452628d67999.glb",
+      "height": 10.833,
+      "radius": 6.607,
+      "low": "oak_LOD1.ae0cf0eb3e0b.glb"
+    }
+  ]
+}
