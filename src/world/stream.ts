@@ -4,7 +4,14 @@ import type { Collision, Packed, Reply, Request } from './decode.worker'
 import type { Point } from './graph'
 import { base, type Manifest, type MapData, type Tile } from './assets'
 
-type Source = { key: string; url: string; bounds: number[]; bytes: number; retry: number }
+type Source = {
+  key: string
+  url: string
+  bounds: number[]
+  bytes: number
+  retry: number
+  detail?: 'district' | 'streets' | 'props'
+}
 type Part = Packed & { mesh?: T.Mesh; distance?: number }
 type Chunk = {
   generation: number
@@ -15,9 +22,23 @@ type Chunk = {
 }
 type Decoder = { worker: Worker; task?: Request }
 type Indexed = Tile & { file: string; bytes: number }
-const vegetation = /^(Foliage|Tree|Grass|Leaf|Crown)/
+const vegetation = /^(Foliage|Tree|Grass|Leaf|Crown|Garden)/
 const surface = /^(Roads|Ground|Buildings|Metro)/
-const localLayers = ['streets', 'shops', 'greenery', 'vendors', 'buskers', 'bazaar', 'motors']
+const localLayers = ['streets', 'shops', 'greenery', 'vendors', 'buskers', 'bazaar', 'motors', 'bank']
+// The resident city already supplies the skyline and road network. Small
+// storefront and sidewalk details need a shorter horizon than that shell.
+function horizon(source: Source, radius: number) {
+  switch (source.detail) {
+    case 'district':
+      return Math.max(210, radius * 0.5)
+    case 'streets':
+      return Math.max(175, radius * 0.45)
+    case 'props':
+      return Math.max(130, radius * 0.32)
+    default:
+      return radius
+  }
+}
 const depth = (p: Point, item: Point & { radius: number }) =>
   Math.hypot(item.x - p.x, item.z - p.z) - item.radius
 function range(p: Point, bounds: number[]) {
@@ -44,7 +65,9 @@ export class Stream {
   private decoders: Decoder[] = []
   private materials = new Map<string, T.MeshStandardMaterial>()
   private queue: Part[] = []
-  private frame = 0
+  private radius = 0
+  private foliage = 0
+  private nextScan = 0
   private generation = 0
   private dirty = true
   private closed = false
@@ -63,6 +86,7 @@ export class Stream {
       if (!entry) continue
       this.sources.push({
         key: tile.key,
+        detail: /^detail_[a-z]/.test(tile.key) ? 'district' : undefined,
         bounds: tile.bounds,
         bytes: entry.bytes,
         retry: 0,
@@ -81,9 +105,15 @@ export class Stream {
       if (!response.ok) throw Error('HTTP ' + response.status)
       const { tiles }: { tiles: Indexed[] } = await response.json()
       if (this.closed) return
+      const detail = !localLayers.includes(folder)
+        ? undefined
+        : folder === 'streets' || folder === 'greenery'
+          ? 'streets'
+          : 'props'
       for (const { key, file, bounds, bytes } of tiles) {
         this.sources.push({
           key: folder + '/' + key,
+          detail,
           bounds,
           bytes,
           retry: 0,
@@ -132,6 +162,9 @@ export class Stream {
     for (const { mesh } of chunk.parts) {
       if (!mesh) continue
       this.scene.remove(mesh)
+      // Three r187 keeps render objects alive until the object or shared
+      // material is disposed. Geometry disposal alone only clears attributes.
+      mesh.dispose()
       mesh.geometry.dispose()
     }
     for (const c of chunk.colliders) this.world.removeCollider(c, false)
@@ -146,16 +179,17 @@ export class Stream {
     for (const source of this.sources) {
       if (source.retry > now || this.chunks.has(source.key)) continue
       const d = distanceTo(p, source)
-      if (d > radius + 245) continue
+      if (d > horizon(source, radius) + (source.detail ? 95 : 245)) continue
       // At a four-way tile seam, prefer the named district and the small
       // local site models over distant pieces of the county road grid.
-      const priority = localLayers.includes(source.key.split('/', 1)[0])
-        ? -125
-        : /^detail_[a-z]/.test(source.key)
+      const priority =
+        source.detail === 'district'
           ? -100
-          : source.key.startsWith('sites/')
-            ? -45
-            : 0
+          : source.detail
+            ? -125
+            : source.key.startsWith('sites/')
+              ? -45
+              : 0
       near.push({ source, score: d + priority + Math.min(38, source.bytes / 100000) })
     }
     near.sort((a, b) => a.score - b.score)
@@ -179,9 +213,13 @@ export class Stream {
 
   private refresh(p: Point, radius: number, foliage: number) {
     this.last = { x: p.x, z: p.z }
+    this.radius = radius
+    this.foliage = foliage
+    this.nextScan = performance.now() + 1000
     this.queue.length = 0
     for (const chunk of this.chunks.values()) {
-      if (distanceTo(p, chunk.source) > radius + 490) {
+      const limit = horizon(chunk.source, radius)
+      if (distanceTo(p, chunk.source) > limit + (chunk.source.detail ? 220 : 490)) {
         this.unload(chunk)
         continue
       }
@@ -189,7 +227,7 @@ export class Stream {
       for (const part of chunk.parts) {
         const d = depth(p, part)
         const plants = vegetation.test(part.name)
-        const visible = plants ? foliage > 0 && d < radius * foliage : d < radius
+        const visible = plants ? foliage > 0 && d < limit * foliage : d < limit
         if (part.mesh) part.mesh.visible = visible
         else if (visible) {
           part.distance = Math.max(0, d) + (surface.test(part.name) ? 0 : plants ? 45 : 12)
@@ -204,8 +242,13 @@ export class Stream {
 
   private upload(part: Part) {
     const g = new T.BufferGeometry()
-    for (const [name, array, size, norm] of part.attributes)
-      g.setAttribute(name, new T.BufferAttribute(array, size, norm))
+    for (const [name, array, size, norm, stride] of part.attributes)
+      g.setAttribute(
+        name,
+        stride
+          ? new T.InterleavedBufferAttribute(new T.InterleavedBuffer(array, stride), size, 0, norm)
+          : new T.BufferAttribute(array, size, norm),
+      )
     if (part.index) g.setIndex(new T.BufferAttribute(part.index, 1))
     const [x, y, z, r] = part.sphere
     g.boundingSphere = new T.Sphere(new T.Vector3(x, y, z), r)
@@ -227,8 +270,8 @@ export class Stream {
     const mesh = new T.Mesh(g, mat)
     mesh.name = part.name
     mesh.matrix.fromArray(part.matrix)
-    mesh.matrixAutoUpdate = false
-    mesh.matrixWorldNeedsUpdate = true
+    mesh.matrixWorld.copy(mesh.matrix)
+    mesh.matrixAutoUpdate = mesh.matrixWorldAutoUpdate = false
     mesh.castShadow = mesh.receiveShadow = true
     this.prepare(mesh)
     // The low-poly suburban layer intentionally omits normals. Keep flat
@@ -256,14 +299,26 @@ export class Stream {
       }
       if (count >= 3 || performance.now() >= deadline) break
     }
-    if (this.dirty || this.frame++ % 8 === 0 || Math.hypot(p.x - this.last.x, p.z - this.last.z) > 50)
+    if (
+      this.dirty ||
+      this.radius !== radius ||
+      this.foliage !== foliage ||
+      performance.now() >= this.nextScan ||
+      (p.x - this.last.x) ** 2 + (p.z - this.last.z) ** 2 >= 16
+    )
       this.refresh(p, radius, foliage)
-    for (
-      let allowance = 8;
-      allowance > 0 && this.queue.length && performance.now() < deadline;
-      allowance--
-    ) {
-      this.upload(this.queue.pop()!)
+    // Three creates GPU buffers later, at first draw. Timing only upload()
+    // misses that cost. Also bound the bytes admitted to the scene per tick,
+    // always allowing a single oversize part so the queue cannot deadlock.
+    let remaining = 1024 * 1024
+    for (let i = 0; i < 8 && this.queue.length && performance.now() < deadline; i++) {
+      const part = this.queue[this.queue.length - 1]
+      let bytes = part.index?.byteLength ?? 0
+      for (const attr of part.attributes) bytes += attr[1].byteLength
+      if (i && bytes > remaining) break
+      remaining -= bytes
+      this.queue.pop()
+      this.upload(part)
     }
   }
 
