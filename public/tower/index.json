@@ -1,0 +1,22 @@
+{
+  "file": "tower.7938584e19ff.glb",
+  "spawn": [
+    7,
+    -8,
+    1.5707963267948966
+  ],
+  "actions": [
+    {
+      "x": 7,
+      "z": -8,
+      "type": "elevator",
+      "label": "Ride to penthouse"
+    },
+    {
+      "x": 4.4,
+      "z": -5.4,
+      "type": "garage",
+      "label": "Access garage"
+    }
+  ]
+}
