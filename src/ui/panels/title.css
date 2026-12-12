@@ -1,0 +1,262 @@
+.cc-title {
+  --edge: clamp(30px, 6vw, 180px);
+  --mark: clamp(268px, min(34vw, 58vh), 900px);
+  --row: clamp(40px, 6.15vh, 88px);
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0 var(--edge);
+  pointer-events: auto;
+  color: var(--cc-paper);
+  background:
+    linear-gradient(104deg, #041626f7 0%, #051a2cdc 15%, #051b2ebb 26%, #05192b36 46%, transparent 57%),
+    linear-gradient(0deg, #031424d9, #04182832 16%, transparent 38%);
+}
+
+.cc-title-layout {
+  width: var(--mark);
+  margin-block: auto;
+  padding: clamp(16px, 5vh, 80px) 0 clamp(16px, 7vh, 110px);
+}
+
+.cc-wordmark {
+  color: var(--cc-paper);
+  filter: drop-shadow(0 4px 0 #02121b55) drop-shadow(0 7px 25px #04142154);
+  animation: cc-arrive 280ms cubic-bezier(0.15, 0.62, 0.3, 1);
+}
+
+.cc-wordmark svg {
+  display: block;
+  width: 100%;
+}
+
+.cc-title-menu {
+  display: grid;
+  gap: clamp(2px, 0.32vh, 7px);
+  width: max(236px, 70%);
+  margin: clamp(28px, 5.6vh, 85px) 0 0 0.3vw;
+}
+
+.cc-title-menu button {
+  isolation: isolate;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.61em;
+  padding: 0 1.5em 0 0.8em;
+  height: var(--row);
+  width: 100%;
+  font: italic 800 clamp(22px, min(3.07vh, 2.34vw), 44px)/1 var(--cc-display);
+  white-space: nowrap;
+  text-transform: uppercase;
+  letter-spacing: 0.018em;
+  color: var(--cc-paper);
+  text-shadow: 0 2px 6px #021728aa;
+  text-align: left;
+  outline: none;
+  transition: color 100ms;
+}
+
+.cc-title-menu button::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 0.65em 0 0.06em;
+  transform: translateX(-0.4em) skewX(-13deg);
+  opacity: 0;
+  background: linear-gradient(98deg, #ff7e36 0%, var(--cc-orange) 70%, #ff591b 100%);
+  box-shadow: 0 5px 14px #04162430;
+  transition:
+    transform 140ms ease-out,
+    opacity 100ms;
+}
+
+.cc-title-menu button::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  inset-block: 0;
+  width: 0.44em;
+  transform: skewX(-13deg);
+  background: linear-gradient(90deg, var(--cc-orange) 55%, transparent 55% 75%, var(--cc-orange) 75%);
+  opacity: 0;
+}
+
+.cc-title-menu button:nth-child(4) {
+  margin-top: clamp(8px, 1.35vh, 22px);
+}
+
+.cc-title-menu svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.05;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  width: 0.86em;
+  height: 0.86em;
+}
+
+.cc-title-lock,
+.cc-title-go {
+  margin-left: auto;
+  font-size: 0.88em;
+}
+
+.cc-title-go {
+  opacity: 0;
+  transform: skewX(-10deg);
+}
+
+.cc-title-menu button:disabled {
+  color: #bdc9d4;
+  opacity: 0.66;
+}
+
+.cc-title-menu button:focus,
+.cc-title:not(:focus-within) .cc-title-menu button[data-autofocus] {
+  color: #061724;
+  text-shadow: none;
+}
+
+.cc-title-menu button:focus::before,
+.cc-title:not(:focus-within) .cc-title-menu button[data-autofocus]::before {
+  transform: skewX(-13deg);
+  opacity: 1;
+}
+
+.cc-title-menu button:focus::after,
+.cc-title-menu button:focus .cc-title-go,
+.cc-title:not(:focus-within) .cc-title-menu button[data-autofocus]::after,
+.cc-title:not(:focus-within) .cc-title-menu button[data-autofocus] .cc-title-go {
+  opacity: 1;
+}
+
+.cc-title-footer {
+  position: absolute;
+  bottom: clamp(18px, 4.2vh, 68px);
+  left: var(--edge);
+  right: var(--edge);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: clamp(12px, 1.5vh, 20px);
+  color: #f6f1dfeb;
+  text-shadow: 0 2px 5px #031425;
+}
+
+.cc-title-help,
+.cc-title-help span,
+.cc-title-location {
+  display: flex;
+  align-items: center;
+}
+
+.cc-title-help {
+  gap: 1.65em;
+  letter-spacing: 0.025em;
+}
+
+.cc-title-help kbd {
+  display: grid;
+  place-items: center;
+  font-size: 0.93em;
+  line-height: 1;
+  height: 1.85em;
+  min-width: 1.85em;
+  margin-right: 0.24em;
+}
+
+.cc-title-help kbd:last-of-type {
+  margin-right: 0.62em;
+}
+
+.cc-title-help button {
+  padding: 0.46em 0.1em;
+  text-decoration: underline;
+  text-underline-offset: 0.26em;
+}
+
+.cc-title-help button:hover {
+  color: #ff985c;
+}
+
+.cc-title-location {
+  gap: 0.95em;
+  text-transform: uppercase;
+  font-size: 0.88em;
+  letter-spacing: 0.23em;
+}
+
+.cc-title-location svg {
+  width: 1.92em;
+}
+
+@media (max-height: 560px) {
+  .cc-title {
+    --mark: max(203px, 50vh);
+    --row: max(31px, 7.35vh);
+  }
+  .cc-title-menu {
+    margin-top: 4vh;
+    width: 216px;
+  }
+  .cc-title-menu button {
+    font-size: 19px;
+  }
+  .cc-title-layout {
+    padding: 12px 0;
+  }
+  .cc-title-footer {
+    position: static;
+    width: 100%;
+    padding-bottom: 11px;
+  }
+}
+
+@media (max-width: 800px) {
+  .cc-title-location {
+    display: none;
+  }
+  .cc-title {
+    background:
+      linear-gradient(100deg, #041626ea, #051a2cb3 37%, transparent 75%),
+      linear-gradient(0deg, #031424da, transparent 50%);
+  }
+}
+
+@media (max-aspect-ratio: 4/5) {
+  .cc-title {
+    --edge: 7vw;
+    --row: clamp(36px, 5.3vh, 60px);
+    background: linear-gradient(175deg, #041626db, transparent 40%, #061a2d75 53%, #041626ec 90%);
+  }
+  .cc-title-layout {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 100%;
+    flex: 1;
+    padding: 6vh 0 3vh;
+  }
+  .cc-wordmark {
+    width: min(100%, 46vh);
+  }
+  .cc-title-menu {
+    width: min(100%, 37vh);
+  }
+  .cc-title-menu button {
+    font-size: clamp(20px, 2.8vh, 32px);
+  }
+  .cc-title-footer {
+    position: static;
+    padding-bottom: 4vh;
+  }
+  .cc-title-help {
+    flex-wrap: wrap;
+    gap: 0.8em;
+  }
+}
