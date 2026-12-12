@@ -1,0 +1,170 @@
+[
+  {
+    "id": "scene-1", "job": "story-1", "place": "garage",
+    "lines": [
+      {"speaker": "kit", "motion": "wave", "text": "Two years gone. You bring me a gearbox and half a tenderloin?"},
+      {"speaker": "dez", "motion": "talk", "text": "That sandwich was a full circle when I left Meridian."},
+      {"speaker": "kit", "motion": "talk", "text": "Rent's due in eight days. Tell me this thing works."},
+      {"speaker": "dez", "motion": "idle", "text": "Three little dots. I punched those under the paint."},
+      {"speaker": "kit", "motion": "talk", "text": "Is that the box Victor said you stole?"},
+      {"speaker": "dez", "motion": "talk", "text": "Sure is. And somebody just paid us to fix it."}
+    ]
+  },
+  {
+    "id": "scene-2", "job": "story-2", "place": "steps",
+    "lines": [
+      {"speaker": "nell", "motion": "wave", "text": "Dez! See that silver sedan?"},
+      {"speaker": "dez", "motion": "talk", "text": "You just described half of Fountain Square."},
+      {"speaker": "nell", "motion": "talk", "text": "The one I painted yesterday. Victor paid for six identical cars."},
+      {"speaker": "dez", "motion": "idle", "text": "How do you tell them apart?"},
+      {"speaker": "nell", "motion": "talk", "text": "I know my work. Also, that one's leaving."},
+      {"speaker": "dez", "motion": "wave", "text": "I'll see where it drops the parts."}
+    ]
+  },
+  {
+    "id": "scene-3", "job": "story-3", "place": "shop",
+    "lines": [
+      {"speaker": "nell", "motion": "talk", "text": "Your courier left a whole manifest. Look who signed for the shipment."},
+      {"speaker": "dez", "motion": "idle", "text": "Dez Calloway. Yesterday. Incredible penmanship for somebody on a bus."},
+      {"speaker": "nell", "motion": "talk", "text": "Victor's been copying that signature since the old pit days."},
+      {"speaker": "dez", "motion": "talk", "text": "Where'd he get an original?"},
+      {"speaker": "nell", "motion": "phone", "text": "Bea? Find that theater benefit poster. The one everybody signed."},
+      {"speaker": "nell", "motion": "wave", "text": "Mass Ave. Stage door. Bring your famous hand."}
+    ]
+  },
+  {
+    "id": "scene-4", "job": "story-4", "place": "mass",
+    "lines": [
+      {"speaker": "bea", "motion": "wave", "text": "My finest fundraiser. We bought the theater eleven bricks."},
+      {"speaker": "dez", "motion": "talk", "text": "There's my autograph. That's a tiny trombone above the Y."},
+      {"speaker": "bea", "motion": "talk", "text": "Same trombone on every parts invoice. Even the one from two years ago."},
+      {"speaker": "dez", "motion": "idle", "text": "I drew it for the kid in the pit orchestra."},
+      {"speaker": "bea", "motion": "talk", "text": "He kept the poster. Take it to our canal studio for a scan."},
+      {"speaker": "bea", "motion": "phone", "text": "I'll call Mags. She still owes me two bricks."}
+    ]
+  },
+  {
+    "id": "scene-5", "job": "story-5", "place": "circle",
+    "lines": [
+      {"speaker": "mags", "motion": "wave", "text": "Welcome to the only downtown race with a revolving starting line!"},
+      {"speaker": "victor", "motion": "talk", "text": "Dez. I could use those hands back in my shop."},
+      {"speaker": "dez", "motion": "talk", "text": "You've been getting plenty done with my signature."},
+      {"speaker": "victor", "motion": "idle", "text": "Every fast car here runs my parts. Even yours."},
+      {"speaker": "mags", "motion": "talk", "text": "Beat the clock and you get my spare entry at the Oval."},
+      {"speaker": "dez", "motion": "wave", "text": "Keep an eye on that hand, Victor. I'm waving."}
+    ]
+  },
+  {
+    "id": "scene-6", "job": "story-6", "place": "garage",
+    "lines": [
+      {"speaker": "kit", "motion": "idle", "text": "I knew those dots, Dez. Victor offered double if I kept quiet."},
+      {"speaker": "dez", "motion": "talk", "text": "How much quiet did he buy?"},
+      {"speaker": "kit", "motion": "talk", "text": "About ten minutes. Long enough to deposit the check."},
+      {"speaker": "dez", "motion": "idle", "text": "You could've called."},
+      {"speaker": "kit", "motion": "talk", "text": "I did. Your mailbox still says happy February."},
+      {"speaker": "kit", "motion": "talk", "text": "Keep watch. I'll copy the serials for Cass at the fieldhouse."}
+    ]
+  },
+  {
+    "id": "scene-7", "job": "story-7", "place": "pit",
+    "lines": [
+      {"speaker": "nell", "motion": "talk", "text": "That warehouse is a chop shop. Look under the silver."},
+      {"speaker": "dez", "motion": "talk", "text": "Our old team colors. Our stock. Even my good stool."},
+      {"speaker": "victor", "motion": "wave", "text": "I saved that for you. Benefits are better this year."},
+      {"speaker": "nell", "motion": "talk", "text": "Do they include a starting spot?"},
+      {"speaker": "victor", "motion": "talk", "text": "Ask Chief Steward Pike. He handles seating."},
+      {"speaker": "dez", "motion": "idle", "text": "I'll take my chances with the stopwatch."}
+    ]
+  },
+  {
+    "id": "scene-8", "job": "story-8", "place": "speedway",
+    "lines": [
+      {"speaker": "mags", "motion": "wave", "text": "Calloway makes the cut! Listen to that grandstand!"},
+      {"speaker": "cass", "motion": "phone", "text": "Hold up. Pike's board just dropped you off the grid."},
+      {"speaker": "dez", "motion": "talk", "text": "Did the grandstand hear why?"},
+      {"speaker": "cass", "motion": "talk", "text": "Your replacement bought six gearboxes from Victor this morning."},
+      {"speaker": "mags", "motion": "idle", "text": "That's an expensive seat."},
+      {"speaker": "cass", "motion": "talk", "text": "Bea records pit radio. Her old producer lives up in Broad Ripple."}
+    ]
+  },
+  {
+    "id": "scene-9", "job": "story-9", "place": "lake",
+    "lines": [
+      {"speaker": "bea", "motion": "wave", "text": "Welcome to Eagle Creek, home of my producer's floating sound archive."},
+      {"speaker": "dez", "motion": "idle", "text": "That's a tackle box."},
+      {"speaker": "bea", "motion": "talk", "text": "With excellent seals. Here's Pike selling your spot on pit radio."},
+      {"speaker": "dez", "motion": "talk", "text": "Hear that squeak behind Victor?"},
+      {"speaker": "bea", "motion": "idle", "text": "A heron?"},
+      {"speaker": "dez", "motion": "talk", "text": "My stool. Let's get this tape to Kit."}
+    ]
+  },
+  {
+    "id": "scene-10", "job": "story-10", "place": "pit",
+    "lines": [
+      {"speaker": "kit", "motion": "wave", "text": "Race control heard the tape. Pike's suspended. The forgery checks out."},
+      {"speaker": "dez", "motion": "idle", "text": "Say the next part slow."},
+      {"speaker": "kit", "motion": "talk", "text": "They cleared your name, cousin."},
+      {"speaker": "victor", "motion": "talk", "text": "Congratulations. My six apprentices have agreed to take responsibility for the thefts."},
+      {"speaker": "dez", "motion": "talk", "text": "All six signed?"},
+      {"speaker": "victor", "motion": "idle", "text": "I have the paperwork right here."},
+      {"speaker": "dez", "motion": "talk", "text": "Kit, call Cass. I know how this part goes."}
+    ]
+  },
+  {
+    "id": "scene-11", "job": "story-11", "place": "hoops",
+    "lines": [
+      {"speaker": "cass", "motion": "wave", "text": "Six apprentices, six shift cards. Guess where they were during the theft?"},
+      {"speaker": "dez", "motion": "talk", "text": "Here?"},
+      {"speaker": "cass", "motion": "talk", "text": "Running my halftime tire change. We've got three camera angles."},
+      {"speaker": "dez", "motion": "idle", "text": "You put a pit stop on a basketball court?"},
+      {"speaker": "cass", "motion": "talk", "text": "Once. The floor guy still sends me pictures."},
+      {"speaker": "cass", "motion": "phone", "text": "Get those cards to Nell. She knows who actually drove that night."}
+    ]
+  },
+  {
+    "id": "scene-12", "job": "story-12", "place": "shop",
+    "lines": [
+      {"speaker": "nell", "motion": "talk", "text": "The driver was me. Victor hired me to move six cars."},
+      {"speaker": "dez", "motion": "idle", "text": "You said you painted them."},
+      {"speaker": "nell", "motion": "talk", "text": "I did. Then I drove them back. He loaded the trunks himself."},
+      {"speaker": "dez", "motion": "talk", "text": "You willing to say that on air?"},
+      {"speaker": "nell", "motion": "idle", "text": "He's half my business, Dez."},
+      {"speaker": "nell", "motion": "phone", "text": "Bea? Give me the long version of my name."}
+    ]
+  },
+  {
+    "id": "scene-13", "job": "story-13", "place": "canal",
+    "lines": [
+      {"speaker": "bea", "motion": "talk", "text": "You just heard Eleanor Bell of Hoosier Detail. Kit, you're live."},
+      {"speaker": "kit", "motion": "idle", "text": "I took Victor's money. Here's a copy of the check."},
+      {"speaker": "bea", "motion": "talk", "text": "For our radio audience, that's a lot of zeroes."},
+      {"speaker": "kit", "motion": "talk", "text": "I sent it back. Rent's due tomorrow."},
+      {"speaker": "dez", "motion": "talk", "text": "Put me down for the first shift."},
+      {"speaker": "bea", "motion": "phone", "text": "Line two wants a brake job. Line three wants to know if you're hiring."}
+    ]
+  },
+  {
+    "id": "scene-14", "job": "story-14", "place": "pit",
+    "lines": [
+      {"speaker": "victor", "motion": "idle", "text": "I built a team that kept forty people working all winter."},
+      {"speaker": "dez", "motion": "talk", "text": "You picked six to pay for it."},
+      {"speaker": "victor", "motion": "talk", "text": "Take my seat. My whole operation. Tell the board we settled."},
+      {"speaker": "dez", "motion": "idle", "text": "I'll take the stool."},
+      {"speaker": "mags", "motion": "phone", "text": "Board's ruling is in. Victor and Pike are out. All six cleared."},
+      {"speaker": "mags", "motion": "wave", "text": "Dez Calloway, you're back on the grid. Give us a lap!"},
+      {"speaker": "dez", "motion": "talk", "text": "This one's for the night shift."}
+    ]
+  },
+  {
+    "id": "scene-15", "job": "story-15", "place": "garage",
+    "lines": [
+      {"speaker": "kit", "motion": "dance", "text": "Rent's paid. We're booked through August. Even the floor guy called."},
+      {"speaker": "dez", "motion": "talk", "text": "You got room for six apprentices?"},
+      {"speaker": "kit", "motion": "wave", "text": "Three on mornings, three on nights. You'll have to share your stool."},
+      {"speaker": "dez", "motion": "idle", "text": "You fixed the squeak."},
+      {"speaker": "kit", "motion": "talk", "text": "You fixed your voicemail?"},
+      {"speaker": "dez", "motion": "phone", "text": "You've reached Calloway and Cousin. We're open. Come around back."},
+      {"speaker": "kit", "motion": "talk", "text": "I'm putting my name first."}
+    ]
+  }
+]
